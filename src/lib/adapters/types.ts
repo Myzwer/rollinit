@@ -93,7 +93,15 @@ export interface HealthAdapter {
 
 export interface StartEncounterResult {
   encounterId: string
-  /** Plaintext join code, shown to the DM once; only its hash is stored. */
+  /**
+   * Plaintext join code, shown to the DM once; only its hash is stored. Null when a retried
+   * start returned the already-created lobby (the DM can generate a replacement code).
+   */
+  joinCode: string | null
+}
+
+export interface JoinCodeResult {
+  encounterId: string
   joinCode: string
 }
 
@@ -131,6 +139,8 @@ export interface LibraryAdapter {
   savePrepared(input: PreparedEncounterV1): Promise<AdapterResult<PreparedEncounterV1>>
   deletePrepared(id: string): Promise<AdapterResult<void>>
   startEncounter(preparedEncounterId: string): Promise<AdapterResult<StartEncounterResult>>
+  /** New invitation for a live lobby/encounter: claimed seats stay, the old code stops working. */
+  replaceJoinCode(encounterId: string): Promise<AdapterResult<JoinCodeResult>>
 
   getSettings(): Promise<AdapterResult<AppSettingsV1>>
   saveSettings(settings: AppSettingsV1): Promise<AdapterResult<AppSettingsV1>>

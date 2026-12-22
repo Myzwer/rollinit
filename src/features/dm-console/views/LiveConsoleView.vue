@@ -64,13 +64,13 @@ const tab = computed({
 const reminderOpen = computed({
   get: () => turn.reminder.value !== null,
   set: (v) => {
-    if (!v) turn.reminder.value = null
+    if (!v) turn.dismissReminder()
   },
 })
 </script>
 
 <template>
-  <div class="dm-fill w-full" data-testid="dm-console">
+  <div class="w-full md:h-full md:min-h-0" data-testid="dm-console">
     <p v-if="wrongRole" role="alert" class="p-4 text-critical">
       This view is for the encounter owner.
     </p>
@@ -202,22 +202,3 @@ const reminderOpen = computed({
     <ShortcutHelp v-model:open="store.helpOpen" :shortcuts="shortcuts" />
   </div>
 </template>
-
-<style>
-/* The console fills the viewport on tablet/desktop; each region scrolls on its own. */
-@media (min-width: 48rem) {
-  div:has(> main > .dm-fill) {
-    height: 100dvh;
-  }
-  main:has(> .dm-fill) {
-    padding: 0;
-    overflow: hidden;
-    align-content: stretch;
-    justify-items: stretch;
-  }
-  .dm-fill {
-    height: 100%;
-    min-height: 0;
-  }
-}
-</style>

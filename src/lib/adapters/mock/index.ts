@@ -102,6 +102,7 @@ export function createMockAdapters(options: MockOptions): {
         privateNote:
           seat.participantId === privateNoteForPc1.participantId ? privateNoteForPc1 : null,
         suggestions: [suggestion],
+        suggestionsOptOut: false,
       },
     })
   }
@@ -279,6 +280,7 @@ function createMockLibrary(): Adapters['library'] {
     },
     startEncounter: async () =>
       ok({ encounterId: FIXTURE_STATES.skirmishLobby.encounterId, joinCode: 'MOCKJOIN1234' }),
+    replaceJoinCode: async (encounterId) => ok({ encounterId, joinCode: 'MOCKJOIN5678' }),
     getSettings: async () => ok(settings),
     saveSettings: async (s) => {
       settings = s

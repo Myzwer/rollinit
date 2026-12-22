@@ -10,5 +10,11 @@ declare module 'vue-router' {
     requires: 'none' | 'owner' | 'member'
     /** Which chrome to render. */
     area: 'dm' | 'player' | 'public'
+    /**
+     * `fill`: on tablet/desktop the shell is exactly the viewport height and the view fills the
+     * main region without padding or shell scrolling (the view scrolls its own regions).
+     * Defaults to `default` (padded, scrolling main region).
+     */
+    layout?: 'default' | 'fill'
   }
 }

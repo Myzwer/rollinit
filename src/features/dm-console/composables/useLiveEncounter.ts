@@ -2,7 +2,6 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSnapshotStore } from '@/lib/stores/snapshot'
 import type { DmSnapshot } from '@/schemas/contracts'
-import { installFixturePreview } from '../dev/preview'
 import { useDmConsoleStore } from '../store'
 
 /**
@@ -22,7 +21,10 @@ export function useLiveEncounter(surface: 'lobby' | 'console') {
   const wrongRole = computed(() => snapshots.snapshot !== null && dm.value === null)
 
   async function connect() {
-    installFixturePreview(route.query.fixture)
+    if (import.meta.env.DEV && route.query.fixture !== undefined) {
+      const { installFixturePreview } = await import('../dev/preview')
+      installFixturePreview(route.query.fixture)
+    }
     store.reset()
     await snapshots.connect(encounterId.value)
   }

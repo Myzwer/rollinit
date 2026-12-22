@@ -3,13 +3,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, RouterView } from 'vue-router'
-import { C, FIXTURE_STATES, fid, NS } from '@/fixtures'
+import { reduce } from '@/domain/reducer'
+import { C, FIXTURE_STATES, fid, NS, T0 } from '@/fixtures'
 import { createMockAdapters, type FixtureScenario, type MockControl } from '@/lib/adapters/mock'
 import { ok } from '@/lib/adapters/types'
 import { setAdapters } from '@/lib/adapters/registry'
 import { createAppRouter } from '@/router'
 import { DmSnapshot } from '@/schemas/contracts'
-import { PREVIEW_SCENARIOS } from './dev/scenarios'
+import type { LiveStateV1 } from '@/schemas/live-state'
 
 const SKIRMISH = fid(NS.encounter, 1)
 const SOLO = fid(NS.encounter, 2)
@@ -21,11 +22,13 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-async function mountAt(path: string, scenario: string): Promise<{ control: MockControl }> {
+async function mountAt(
+  path: string,
+  scenario: FixtureScenario,
+  derive?: () => LiveStateV1,
+): Promise<{ control: MockControl }> {
   setActivePinia(createPinia())
-  const preview = PREVIEW_SCENARIOS[scenario]!
-  const mock = createMockAdapters({ role: 'dm', scenario: preview.base as FixtureScenario })
-  const derive = preview.derive
+  const mock = createMockAdapters({ role: 'dm', scenario })
   if (derive) {
     const fetchBase = mock.adapters.snapshots.fetch
     mock.adapters.snapshots.fetch = async (id) => {
@@ -104,14 +107,39 @@ describe('Next Turn', () => {
     expect(byTestId('feedback')?.textContent).toMatch(/connection/i)
   })
 
-  it('reminds about an unused bonus action before ending a creature turn', async () => {
+  it('leaves the end-of-turn reminder decision to the engine', async () => {
     const { control } = await mountAt(`/live/${SOLO}`, 'soloCreatureTurn')
     press('n')
     await flushPromises()
-    expect(control.submitted).toHaveLength(0)
+    expect(kinds(control)).toEqual(['turn.advance'])
+    expect(byTestId('end-anyway')).toBeNull()
+  })
+
+  it("shows the engine's open reminder and continues with a guarded turn.advance", async () => {
+    const base = FIXTURE_STATES.soloCreatureTurn
+    let seq = 0
+    const out = reduce(
+      base,
+      { kind: 'turn.advance', expectedTurnOccurrenceId: base.turn!.occurrenceId },
+      {
+        actor: { role: 'dm', userId: fid(NS.user, 1) },
+        now: new Date(T0 + 3_600_000).toISOString(),
+        nextVersion: 25,
+        newId: () => fid(0xe0, ++seq),
+        newPublicId: () => `e_reminder${++seq}`,
+        commandId: fid(NS.command, 990),
+        libraryDefinitions: {},
+      },
+    )
+    if (!out.ok) throw new Error(out.error.message)
+    expect(out.state.turn?.occurrenceId).toBe(base.turn!.occurrenceId)
+    const { control } = await mountAt(`/live/${SOLO}`, 'soloCreatureTurn', () => out.state)
+    expect(byTestId('end-anyway')).not.toBeNull()
     byTestId('end-anyway')!.click()
     await flushPromises()
-    expect(kinds(control)).toEqual(['turn.advance'])
+    expect(control.submitted.map((e) => e.command)).toEqual([
+      { kind: 'turn.advance', expectedTurnOccurrenceId: base.turn!.occurrenceId },
+    ])
   })
 
   it('replaces Next Turn with the between-turn opportunity', async () => {
@@ -152,7 +180,7 @@ describe('inspection', () => {
 
 describe('prompts and defeat', () => {
   it('shows the concentration check as one modal and resolves it with a command', async () => {
-    const { control } = await mountAt(`/live/${SKIRMISH}`, 'concentrationCheck')
+    const { control } = await mountAt(`/live/${SKIRMISH}`, 'skirmishConcentrationCheck')
     expect(byTestId('concentration-prompt')).not.toBeNull()
     byTestId('concentration-maintained')!.click()
     await flushPromises()
@@ -162,7 +190,7 @@ describe('prompts and defeat', () => {
   })
 
   it('never auto-defeats: the DM confirms through a dialog', async () => {
-    const { control } = await mountAt(`/live/${SKIRMISH}`, 'defeatFlagged')
+    const { control } = await mountAt(`/live/${SKIRMISH}`, 'skirmishDefeatFlagged')
     expect(control.submitted).toHaveLength(0)
     const open = [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
       b.textContent?.includes('Confirm defeat…'),

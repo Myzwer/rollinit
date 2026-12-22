@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { Copy, EyeOff, Swords, Trash2, UserPlus } from '@lucide/vue'
+import { EyeOff, Swords, Trash2, UserPlus } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import BaseButton from '@/lib/ui/BaseButton.vue'
 import StatusBadge from '@/lib/ui/StatusBadge.vue'
+import { useAdapters } from '@/lib/adapters/registry'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import JoinCodePanel from '../components/JoinCodePanel.vue'
 import { useDmCommands } from '../composables/useDmCommands'
 import { useLiveEncounter } from '../composables/useLiveEncounter'
 import { buildInitiative, lobbyReadiness, type EntryView } from '../model/initiative'
@@ -27,22 +29,22 @@ const writable = computed(() => blockedReason.value === undefined)
 const field =
   'min-h-touch rounded-control border border-line bg-canvas px-2 text-ink disabled:opacity-50'
 
-// ---- Join code (plaintext is only available right after Start encounter) ---------------------
+// ---- Join code (plaintext only right after Start encounter or a replacement) ------------------
 const joinCode = ref<string | null>(
   typeof history.state?.joinCode === 'string' ? (history.state.joinCode as string) : null,
 )
-const joinUrl = computed(() =>
-  joinCode.value ? `${location.origin}/join/${encodeURIComponent(joinCode.value)}` : null,
-)
-const copied = ref(false)
-async function copyLink() {
-  if (!joinUrl.value) return
-  try {
-    await navigator.clipboard.writeText(joinUrl.value)
-    copied.value = true
-  } catch {
-    store.notify('error', 'Copy failed. Select the link and copy it manually.')
+const replacing = ref(false)
+async function replaceJoinCode() {
+  if (!state.value) return
+  replacing.value = true
+  const res = await useAdapters().library.replaceJoinCode(state.value.encounterId)
+  replacing.value = false
+  if (!res.ok) {
+    store.notify('error', `New join code: ${res.error.message}`)
+    return
   }
+  joinCode.value = res.value.joinCode
+  store.notify('info', 'New join code ready. The previous code no longer works.')
 }
 
 // ---- Initiative drafts ------------------------------------------------------------------------
@@ -204,33 +206,13 @@ async function abandon() {
         <BaseButton v-if="store.feedback.retry" @click="store.feedback.retry?.()">Retry</BaseButton>
       </div>
 
-      <section
-        class="grid gap-2 rounded-panel border border-line bg-surface p-4"
-        aria-labelledby="join-h"
-      >
-        <h2 id="join-h" class="text-lg">Player join</h2>
-        <template v-if="joinCode && joinUrl">
-          <p class="flex flex-wrap items-center gap-3">
-            <span class="text-sm text-muted">Code</span>
-            <span class="tabular font-heading text-3xl tracking-widest" data-testid="join-code">
-              {{ joinCode }}
-            </span>
-          </p>
-          <p class="flex flex-wrap items-center gap-2">
-            <a :href="joinUrl" class="break-all text-highlight underline">{{ joinUrl }}</a>
-            <BaseButton variant="ghost" @click="copyLink">
-              <Copy class="size-4" aria-hidden="true" />{{ copied ? 'Copied' : 'Copy link' }}
-            </BaseButton>
-          </p>
-          <p class="text-xs text-muted">
-            Shown once. Only a hash is stored, so note it now if players still need to join.
-          </p>
-        </template>
-        <p v-else class="text-sm text-muted">
-          The join code was shown when the encounter started and is not stored in readable form.
-          Players who already joined keep their seats.
-        </p>
-      </section>
+      <JoinCodePanel
+        :join-code="joinCode"
+        :disabled-reason="blockedReason"
+        :busy="replacing"
+        @replace="replaceJoinCode"
+        @copy-failed="store.notify('error', 'Copy failed. Select the link and copy it manually.')"
+      />
 
       <section class="grid gap-2" aria-labelledby="init-h">
         <div class="flex flex-wrap items-baseline gap-3">

@@ -17,10 +17,15 @@ const identity = useIdentityStore()
 const connection = useConnectionStore()
 const menuOpen = ref(false)
 const area = computed(() => route.meta.area ?? 'public')
+const fill = computed(() => route.meta.layout === 'fill')
 </script>
 
 <template>
-  <div class="grid min-h-dvh grid-rows-[auto_auto_minmax(0,1fr)]">
+  <div
+    class="grid min-h-dvh grid-rows-[auto_auto_minmax(0,1fr)]"
+    :class="fill ? 'md:h-dvh' : ''"
+    :data-layout="fill ? 'fill' : 'default'"
+  >
     <header class="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
       <button
         v-if="area === 'dm'"
@@ -41,8 +46,15 @@ const area = computed(() => route.meta.area ?? 'public')
     </header>
     <ConnectionBanner />
     <main
-      class="grid min-h-0 content-start justify-items-start gap-4 overflow-y-auto p-4"
-      :class="area === 'public' ? 'place-content-center justify-items-center' : ''"
+      class="grid min-h-0"
+      :class="
+        fill
+          ? 'content-start overflow-y-auto md:content-stretch md:overflow-hidden'
+          : [
+              'content-start justify-items-start gap-4 overflow-y-auto p-4',
+              area === 'public' ? 'place-content-center justify-items-center' : '',
+            ]
+      "
     >
       <slot />
     </main>

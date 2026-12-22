@@ -1,7 +1,6 @@
 import { computed, ref, type Ref } from 'vue'
 import type { DmSnapshot } from '@/schemas/contracts'
 import type { Ability } from '@/schemas/creature'
-import { forgottenBonusActions } from '../model/abilities'
 import { buildInterlude } from '../model/interlude'
 import { useDmCommands } from './useDmCommands'
 import { useDmConsoleStore } from '../store'
@@ -14,9 +13,40 @@ import { useDmConsoleStore } from '../store'
 export function useTurnControl(snapshot: Ref<DmSnapshot | null>) {
   const { run, isBusy, blockedReason } = useDmCommands()
   const store = useDmConsoleStore()
-  const reminder = ref<{ abilities: Ability[]; creatureLabel: string } | null>(null)
-
   const state = computed(() => snapshot.value?.state ?? null)
+
+  /**
+   * The engine decides when to remind: the first Next Turn with a meaningful unused bonus action
+   * opens an end_turn_reminder prompt instead of advancing; the next Next Turn continues. This
+   * only displays the open prompt for the current turn ("Back to turn" hides it locally).
+   */
+  const dismissedReminderId = ref<string | null>(null)
+  const reminder = computed<{ abilities: Ability[]; creatureLabel: string } | null>(() => {
+    const s = state.value
+    const turn = s?.turn
+    if (!s || !turn) return null
+    const prompt = s.prompts.find(
+      (p) =>
+        p.kind === 'end_turn_reminder' &&
+        (p.status === 'open' || p.status === 'deferred') &&
+        p.round === turn.round &&
+        p.createdAt >= turn.startedAt,
+    )
+    if (!prompt || prompt.kind !== 'end_turn_reminder' || prompt.id === dismissedReminderId.value)
+      return null
+    const c = s.creatures.find((x) => x.id === prompt.creatureId)
+    const def = c ? s.definitions[c.definitionKey] : undefined
+    if (!c || !def) return null
+    const ids = new Set(prompt.unusedAbilityIds)
+    return { abilities: def.abilities.filter((a) => ids.has(a.id)), creatureLabel: c.dmLabel }
+  })
+  function dismissReminder() {
+    const s = state.value
+    const open = s?.prompts.find(
+      (p) => p.kind === 'end_turn_reminder' && (p.status === 'open' || p.status === 'deferred'),
+    )
+    dismissedReminderId.value = open?.id ?? null
+  }
   const interlude = computed(() => (state.value ? buildInterlude(state.value) : null))
 
   const nextDisabledReason = computed(() => {
@@ -32,7 +62,6 @@ export function useTurnControl(snapshot: Ref<DmSnapshot | null>) {
   function advance() {
     const turn = state.value?.turn
     if (!turn) return
-    reminder.value = null
     void run(
       'turn.advance',
       { kind: 'turn.advance', expectedTurnOccurrenceId: turn.occurrenceId },
@@ -40,7 +69,7 @@ export function useTurnControl(snapshot: Ref<DmSnapshot | null>) {
     )
   }
 
-  /** Next Turn with the end-of-turn reminder for meaningful unused bonus actions. */
+  /** Next Turn; the engine may answer with an end-of-turn reminder instead of advancing. */
   function requestNext() {
     const s = state.value
     if (nextDisabledReason.value || !s?.turn) {
@@ -50,19 +79,6 @@ export function useTurnControl(snapshot: Ref<DmSnapshot | null>) {
     if (s.interlude) {
       store.notify('error', 'Use or skip the between-turn opportunity first.')
       return
-    }
-    const slot = s.slots.find((x) => x.id === s.turn!.slotId)
-    if (slot?.kind === 'creatures' && s.turn.endedAt === null) {
-      for (const id of slot.creatureIds) {
-        const c = s.creatures.find((x) => x.id === id)
-        const def = c ? s.definitions[c.definitionKey] : undefined
-        if (!c || !def) continue
-        const unused = forgottenBonusActions(s, def, c)
-        if (unused.length) {
-          reminder.value = { abilities: unused, creatureLabel: c.dmLabel }
-          return
-        }
-      }
     }
     advance()
   }
@@ -91,6 +107,7 @@ export function useTurnControl(snapshot: Ref<DmSnapshot | null>) {
   return {
     interlude,
     reminder,
+    dismissReminder,
     nextDisabledReason,
     requestNext,
     advance,
