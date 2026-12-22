@@ -93,7 +93,12 @@ function publicTurn(state: LiveStateV1): PublicTurn | null {
     accumulatedPauseMs: t.accumulatedPauseMs,
     endedAt: t.endedAt,
     current,
-    betweenTurns: state.interlude !== null,
+    // An opportunity that only hidden creatures can use must not hint that they exist.
+    betweenTurns:
+      state.interlude !== null &&
+      state.interlude.eligibleCreatureIds.some(
+        (id) => state.creatures.find((c) => c.id === id)?.visibility === 'visible',
+      ),
   }
 }
 
