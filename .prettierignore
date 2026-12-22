@@ -1,0 +1,11 @@
+dist
+node_modules
+package-lock.json
+.vercel
+coverage
+docs
+00-START-HERE.md
+AGENTS.md
+schema-artifacts
+supabase/migrations
+src/fixtures/json
