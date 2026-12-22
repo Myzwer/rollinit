@@ -1,6 +1,6 @@
 <!-- GENERATED from src/features/prep/ingestion/spec.ts. Do not edit by hand. -->
 <!-- Regenerate: UPDATE_INGESTION_SPEC=1 npx vitest run --project unit src/features/prep/ingestion -->
-# Rollinit creature ingestion spec v1 (revision 1.0)
+# Rollinit creature ingestion spec v1 (revision 1.1)
 
 Convert ONE creature stat block that the owner already has (published book, homebrew, PDF
 excerpt, screenshot transcript or notes) into ONE JSON object for the Rollinit creature library.
@@ -60,6 +60,10 @@ is used for every import path, including the optional built-in importer.
 - "Bludgeoning, piercing and slashing from nonmagical attacks" and similar qualified defenses are
   NOT unconditional: put them in `defenses.conditional` (`effect`, `damageTypes`,
   `"approval": "dm_required"`, exact `text`). The DM decides at the table when they apply.
+- `flatReductions`: ONLY an always-on, explicitly numbered reduction ("damage it takes from
+  bludgeoning, piercing and slashing is reduced by 3"): `{ "id", "text", "amount", "damageTypes"? }`.
+  If it depends on anything the app cannot observe (armor, attacker, "nonmagical", a reaction),
+  it is a `conditional` defense with `"effect": "other"` instead.
 - `conditionImmunities`: condition names as printed.
 
 ### Abilities (traits, actions, bonus actions, reactions, legendary/villain/lair actions)
@@ -1368,6 +1372,58 @@ These examples are placeholder creatures with lorem ipsum text. They show struct
               "text",
               "effect",
               "approval"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "flatReductions": {
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "damageTypes": {
+                "minItems": 1,
+                "maxItems": 13,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "acid",
+                    "bludgeoning",
+                    "cold",
+                    "fire",
+                    "force",
+                    "lightning",
+                    "necrotic",
+                    "piercing",
+                    "poison",
+                    "psychic",
+                    "radiant",
+                    "slashing",
+                    "thunder"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "amount"
             ],
             "additionalProperties": false
           }

@@ -28,13 +28,28 @@ export interface ReducerContext {
   now: IsoTimestamp
   /** The version the new state will be committed as (projections embed it). */
   nextVersion: number
+  /** The envelope command id (idempotency key). Ledger entries and receipts link to it. */
+  commandId: string
   /** Deterministic id source supplied by the server (random in production, seeded in tests). */
   newId: () => string
   /** Random, non-sequential public id source (12-32 url-safe characters). */
   newPublicId: () => string
-  /** Looks up an owner-library definition for `creature.add`; the server enforces ownership. */
-  loadCreatureDefinition?: (creatureRecordId: string) => unknown
+  /**
+   * Owner-scoped library definitions the command references (`creature.add`), keyed by library
+   * record id. Resolved by the server BEFORE the reducer runs; raw values the engine validates.
+   */
+  libraryDefinitions: Readonly<Record<string, unknown>>
+  /** Confirmed collaboration history summary, resolved by the server when the recap needs it. */
+  collab?: CollabSummary
 }
+
+export interface CollabSummary {
+  /** Nickname change events for creatures that are visible now. */
+  nameChangeCount: number
+}
+
+/** Everything the server pre-resolves for one command (database reads happen outside the reducer). */
+export type ResolvedContext = Pick<ReducerContext, 'libraryDefinitions' | 'collab'>
 
 /** Declarative domain events: for audit/diagnostics only. Never executed. */
 export interface DomainEvent {

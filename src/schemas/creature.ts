@@ -140,12 +140,29 @@ export const ConditionalDefense = z.strictObject({
 })
 export type ConditionalDefense = z.infer<typeof ConditionalDefense>
 
+/**
+ * An explicitly defined, ALWAYS-ON flat reduction (e.g. "bludgeoning, piercing and slashing
+ * damage it takes is reduced by 3"). Applied automatically before resistance. Anything that
+ * depends on an unobservable condition (armor worn, a reaction, "nonmagical", the attacker) is
+ * NOT a flat reduction: model it as a `conditional` defense with effect `other` so the DM decides.
+ */
+export const FlatDamageReduction = z.strictObject({
+  id: StableId,
+  /** Exact reference wording from the source. */
+  text: mediumText,
+  amount: boundedInt(1, 99),
+  /** Damage types it applies to. Absent: every damage type. */
+  damageTypes: z.array(DamageType).min(1).max(13).optional(),
+})
+export type FlatDamageReduction = z.infer<typeof FlatDamageReduction>
+
 export const CreatureDefenses = z.strictObject({
   resistances: DamageTypeSet,
   immunities: DamageTypeSet,
   vulnerabilities: DamageTypeSet,
   conditionImmunities: z.array(shortText).max(20).optional(),
   conditional: z.array(ConditionalDefense).max(10).optional(),
+  flatReductions: z.array(FlatDamageReduction).max(5).optional(),
 })
 
 // ---- Creature ----------------------------------------------------------------------------

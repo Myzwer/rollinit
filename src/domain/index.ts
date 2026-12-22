@@ -1,6 +1,5 @@
 /** Public surface of the combat engine (pure; safe to import from server and client code). */
 export { reduce } from './reducer'
-export type { EngineContext } from './engine-context'
 export { createLobbyState, type LobbyInputs, type LobbyResult } from './lobby'
 export { buildProjections, buildPublicProjection, buildSeatProjections } from './projection'
 export { isSlotActive, nextActiveSlot, sortSlots } from './order'

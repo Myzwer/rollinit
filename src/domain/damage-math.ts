@@ -78,15 +78,49 @@ export function groupComponents(components: readonly DamageComponent[]): DamageC
   })
 }
 
+/**
+ * Explicit, always-on flat reductions per component. Each reduction applies once per damage
+ * instance: its amount is consumed by the covered components in order (an immune component
+ * consumes nothing), so a mixed hit is never reduced twice by the same trait.
+ */
+export function flatReductions(
+  def: CreatureDefinitionV1,
+  components: readonly DamageComponent[],
+  immune: (type: DamageType) => boolean,
+): number[] {
+  const out = components.map(() => 0)
+  for (const r of def.defenses.flatReductions ?? []) {
+    let left = r.amount
+    components.forEach((c, i) => {
+      if (left === 0 || immune(c.type)) return
+      if (r.damageTypes && !r.damageTypes.includes(c.type)) return
+      const take = Math.min(left, c.amount - out[i]!)
+      out[i]! += take
+      left -= take
+    })
+  }
+  return out
+}
+
 export function computeEffective(
   def: CreatureDefinitionV1,
   components: readonly DamageComponent[],
   overrides: Partial<Record<DamageType, DefenseOverride>> = {},
 ): { components: EffectiveComponent[]; total: number } {
-  const out = groupComponents(components).map((c) => {
-    const profile = { ...defenseProfile(def, c.type), ...overrides[c.type] }
-    const { effective, modifier } = applyModifiers(c.amount, profile)
-    return { type: c.type, original: c.amount, effective, modifier }
+  const grouped = groupComponents(components)
+  const profileOf = (type: DamageType) => ({ ...defenseProfile(def, type), ...overrides[type] })
+  const reductions = flatReductions(def, grouped, (t) => profileOf(t).immune)
+  const out = grouped.map((c, i): EffectiveComponent => {
+    const profile = profileOf(c.type)
+    const reduction = reductions[i]!
+    const { effective, modifier } = applyModifiers(c.amount, profile, reduction)
+    return {
+      type: c.type,
+      original: c.amount,
+      effective,
+      modifier,
+      ...(reduction > 0 ? { reduction } : {}),
+    }
   })
   return { components: out, total: out.reduce((n, c) => n + c.effective, 0) }
 }

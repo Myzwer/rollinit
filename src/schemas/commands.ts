@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { JoinCode } from './join-code'
 import {
   Actor,
   Allegiance,
@@ -803,10 +804,7 @@ export type CommandReceipt = z.infer<typeof CommandReceipt>
 
 // ---- Join (anonymous player -> seat), outside the member-authenticated command envelope --------------
 
-export const JoinCode = z
-  .string()
-  .trim()
-  .regex(/^[A-Za-z0-9]{8,32}$/, 'Invalid join code.')
+export { JoinCode }
 
 export const JoinLookupRequest = z.strictObject({ code: JoinCode })
 export const JoinLookupResponse = z.strictObject({

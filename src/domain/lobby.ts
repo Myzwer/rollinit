@@ -87,6 +87,7 @@ export function createLobbyState(prepared: PreparedEncounterV1, inputs: LobbyInp
         defeat: 'none',
         resources: initialResources(entry.snapshot),
         abilityUses: [],
+        reaction: { spent: false, refreshedAt: null },
         concentration: null,
         ongoing: [],
         ...(inst.note ? { note: inst.note } : {}),

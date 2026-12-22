@@ -17,7 +17,7 @@ import { MAX_IMPORT_BYTES, SUPPORTED_CREATURE_SCHEMA_VERSIONS } from '../../../s
  * Bump INGESTION_SPEC_REVISION when guidance wording changes; the creature schemaVersion only
  * changes with the schema itself.
  */
-export const INGESTION_SPEC_REVISION = '1.0'
+export const INGESTION_SPEC_REVISION = '1.1'
 export const INGESTION_SCHEMA_VERSION = SUPPORTED_CREATURE_SCHEMA_VERSIONS[0]
 export const INGESTION_SPEC_TITLE = `Rollinit creature ingestion spec v${INGESTION_SCHEMA_VERSION} (revision ${INGESTION_SPEC_REVISION})`
 
@@ -69,6 +69,10 @@ const FIELD_GUIDE = `## Field guide
 - "Bludgeoning, piercing and slashing from nonmagical attacks" and similar qualified defenses are
   NOT unconditional: put them in \`defenses.conditional\` (\`effect\`, \`damageTypes\`,
   \`"approval": "dm_required"\`, exact \`text\`). The DM decides at the table when they apply.
+- \`flatReductions\`: ONLY an always-on, explicitly numbered reduction ("damage it takes from
+  bludgeoning, piercing and slashing is reduced by 3"): \`{ "id", "text", "amount", "damageTypes"? }\`.
+  If it depends on anything the app cannot observe (armor, attacker, "nonmagical", a reaction),
+  it is a \`conditional\` defense with \`"effect": "other"\` instead.
 - \`conditionImmunities\`: condition names as printed.
 
 ### Abilities (traits, actions, bonus actions, reactions, legendary/villain/lair actions)

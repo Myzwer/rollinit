@@ -24,28 +24,9 @@ function actionTypeOf(state: LiveStateV1, c: CreatureInstance, abilityId: string
   return state.definitions[c.definitionKey]?.abilities.find((a) => a.id === abilityId)?.actionType
 }
 
-/**
- * Whether the creature's reaction has refreshed. A reaction refreshes at the start of the
- * creature's own turn; uses carry the round and, for turns still in view, the occurrence.
- * Conservative: when the order of events cannot be proven, the reaction shows as used.
- */
-export function reactionAvailable(state: LiveStateV1, c: CreatureInstance): boolean {
-  const last = [...c.abilityUses]
-    .reverse()
-    .find((u) => actionTypeOf(state, c, u.abilityId) === 'reaction')
-  if (!last) return true
-  const turn = state.turn
-  if (!turn) return true
-  if (turn.slotId === c.slotId && turn.endedAt === null) {
-    // Own turn in progress: used before it started = refreshed.
-    return last.turnOccurrenceId !== turn.occurrenceId && last.at < turn.startedAt
-  }
-  const slotIdx = state.slots.findIndex((s) => s.id === c.slotId)
-  const curIdx = state.slots.findIndex((s) => s.id === turn.slotId)
-  const ownTurnPassedThisRound = slotIdx !== -1 && curIdx !== -1 && slotIdx < curIdx
-  if (last.round < state.round - 1) return true
-  if (last.round === state.round - 1) return ownTurnPassedThisRound
-  return false
+/** Whether the creature's reaction is available (tracked per creature; see `CreatureInstance.reaction`). */
+export function reactionAvailable(_state: LiveStateV1, c: CreatureInstance): boolean {
+  return !c.reaction.spent
 }
 
 export function abilityAvailability(

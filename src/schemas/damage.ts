@@ -53,6 +53,8 @@ export const EffectiveComponent = z.strictObject({
   original: boundedInt(0, MAX_COMPONENT_AMOUNT),
   effective: boundedInt(0, 100000),
   modifier: ModifierApplied,
+  /** Total explicit flat reduction subtracted before resistance (absent when none applied). */
+  reduction: boundedInt(1, 495).optional(),
 })
 
 /**
@@ -73,6 +75,9 @@ export const AppliedChange = z.strictObject({
   tempAfter: boundedInt(0, 100000),
   /** Effective damage in excess of HP+temp. Tracked separately: never leaks max HP. */
   overkill: boundedInt(0, 100000),
+  /** Max HP around this entry, so replay across a later max change restores the right origin. */
+  maxBefore: boundedInt(1, 100000),
+  maxAfter: boundedInt(1, 100000),
 })
 
 export const DamageResolution = z.strictObject({

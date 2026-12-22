@@ -4,7 +4,7 @@ import { LiveStateV1 } from '../schemas/live-state'
 import { abilityMarkUsed, abilityUndoUse, concentrationSet, resourceSet } from './abilities'
 import type { Reducer, ReducerOutcome } from './contract'
 import { damageCorrect, damageResolve, damageSubmit, damageVoid, hpAdjust } from './damage'
-import { createEnv, emit, fail, type EngineContext, type Env } from './engine-context'
+import { createEnv, emit, fail, type Env } from './engine-context'
 import { combatBegin, initiativeSet, initiativeSubmit, participantAddTemporary } from './initiative'
 import {
   awardSet,
@@ -149,8 +149,7 @@ function finalize(state: LiveStateV1, env: Env): void {
   }
 }
 
-export const reduce: Reducer = (state, command, context): ReducerOutcome => {
-  const ctx = context as EngineContext
+export const reduce: Reducer = (state, command, ctx): ReducerOutcome => {
   try {
     const meta = COMMAND_META[command.kind]
     if (meta.commit !== 'cas') {
@@ -176,7 +175,9 @@ export const reduce: Reducer = (state, command, context): ReducerOutcome => {
     return {
       ok: true,
       state: checked.data,
-      projections: buildProjections(checked.data, ctx.nextVersion),
+      projections: buildProjections(checked.data, ctx.nextVersion, {
+        nameChangeCount: ctx.collab?.nameChangeCount ?? null,
+      }),
       ...(env.data ? { data: env.data } : {}),
       events: env.events,
     }

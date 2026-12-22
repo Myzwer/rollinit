@@ -3,14 +3,7 @@ import { C, FIXTURE_STATES, P, S } from '@/fixtures'
 import { createMockAdapters } from '@/lib/adapters/mock'
 import { DmSnapshot } from '@/schemas/contracts'
 import type { LiveStateV1 } from '@/schemas/live-state'
-import { PREVIEW_SCENARIOS } from '../dev/scenarios'
-import {
-  abilityAvailability,
-  actionEconomy,
-  forgottenBonusActions,
-  offenseGroups,
-  resourceViews,
-} from './abilities'
+import { abilityAvailability, actionEconomy, offenseGroups, resourceViews } from './abilities'
 import { buildHistory, buildPending } from './damage'
 import { healthOf } from './health'
 import { buildInitiative, creatureOrder, lobbyReadiness } from './initiative'
@@ -20,7 +13,6 @@ import { attentionItems, damageAttentionCount, urgentPrompt } from './prompts'
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] }
 const clone = (s: LiveStateV1) => structuredClone(s) as Mutable<LiveStateV1>
-const derived = (name: string) => PREVIEW_SCENARIOS[name]!.derive!()
 
 async function dmSnapshot(state: LiveStateV1): Promise<DmSnapshot> {
   const { adapters } = createMockAdapters({ role: 'dm', scenario: 'skirmishRound2' })
@@ -29,10 +21,14 @@ async function dmSnapshot(state: LiveStateV1): Promise<DmSnapshot> {
   return DmSnapshot.parse({ ...res.value, state })
 }
 
-describe('preview scenarios', () => {
-  it('derive states that satisfy the strict DmSnapshot contract', async () => {
-    for (const name of ['concentrationCheck', 'defeatFlagged', 'soloCreatureTurn']) {
-      await expect(dmSnapshot(derived(name)), name).resolves.toBeTruthy()
+describe('promoted prompt fixtures', () => {
+  it('satisfy the strict DmSnapshot contract', async () => {
+    for (const name of [
+      'skirmishConcentrationCheck',
+      'skirmishDefeatFlagged',
+      'soloCreatureTurn',
+    ] as const) {
+      await expect(dmSnapshot(FIXTURE_STATES[name]), name).resolves.toBeTruthy()
     }
   })
 })
@@ -80,7 +76,7 @@ describe('lobby readiness', () => {
 
 describe('health', () => {
   it('distinguishes bloodied, zero (needs confirmation) and confirmed defeat', () => {
-    const flagged = derived('defeatFlagged').creatures.find((c) => c.id === C.raider1)!
+    const flagged = FIXTURE_STATES.skirmishDefeatFlagged.creatures.find((c) => c.id === C.raider1)!
     expect(healthOf(flagged).state).toBe('zero')
     const done = FIXTURE_STATES.skirmishCompleted.creatures.find((c) => c.id === C.raider1)!
     expect(healthOf(done).state).toBe('defeated')
@@ -90,7 +86,7 @@ describe('health', () => {
 })
 
 describe('abilities and action economy', () => {
-  const solo = derived('soloCreatureTurn')
+  const solo = FIXTURE_STATES.soloCreatureTurn
   const colossus = solo.creatures.find((c) => c.id === C.colossus)!
   const def = solo.definitions[colossus.definitionKey]!
 
@@ -99,12 +95,6 @@ describe('abilities and action economy', () => {
     expect(economy.ownTurn).toBe(true)
     expect(economy.action).toBe(true)
     expect(economy.bonusAction).toBe(false)
-  })
-
-  it('only reminds about meaningful unused bonus actions', () => {
-    const reminders = forgottenBonusActions(solo, def, colossus)
-    expect(reminders.length).toBeGreaterThan(0)
-    expect(reminders.every((a) => a.actionType === 'bonus_action')).toBe(true)
   })
 
   it('reports recharge and limited resources from authoritative state', () => {
@@ -128,7 +118,7 @@ describe('inspection is independent of the turn', () => {
     expect(pcTurn.selection?.kind).toBe('creature')
     expect(pcTurn.mode).toBe('defense')
 
-    const solo = derived('soloCreatureTurn')
+    const solo = FIXTURE_STATES.soloCreatureTurn
     const creatureTurn = onSnapshot(initialInspection(), solo)
     expect(creatureTurn.selection).toEqual({ kind: 'creature', id: C.colossus })
     expect(creatureTurn.mode).toBe('offense')
@@ -165,7 +155,7 @@ describe('damage view', () => {
     const rows = buildHistory(FIXTURE_STATES.skirmishPendingDamage)
     const seqs = rows.map((r) => r.entry.seq)
     expect(seqs).toEqual([...seqs].sort((a, b) => b - a))
-    const resisted = buildHistory(derived('concentrationCheck'))[0]!
+    const resisted = buildHistory(FIXTURE_STATES.skirmishConcentrationCheck)[0]!
     expect(resisted.originalText).toContain('8')
     expect(resisted.modifiers.join(' ')).toMatch(/Resistance/)
   })
@@ -173,7 +163,7 @@ describe('damage view', () => {
 
 describe('prompts and attention', () => {
   it('raises a concentration check as the single urgent modal, and can be snoozed', () => {
-    const s = derived('concentrationCheck')
+    const s = FIXTURE_STATES.skirmishConcentrationCheck
     const urgent = urgentPrompt(s)
     expect(urgent?.kind).toBe('concentration_check')
     expect(urgentPrompt(s, [urgent!.id])).toBeNull()
@@ -183,8 +173,8 @@ describe('prompts and attention', () => {
   })
 
   it('keeps defeat confirmation and pending damage as non-modal attention', () => {
-    expect(urgentPrompt(derived('defeatFlagged'))).toBeNull()
-    expect(attentionItems(derived('defeatFlagged')).length).toBeGreaterThan(0)
+    expect(urgentPrompt(FIXTURE_STATES.skirmishDefeatFlagged)).toBeNull()
+    expect(attentionItems(FIXTURE_STATES.skirmishDefeatFlagged).length).toBeGreaterThan(0)
     expect(damageAttentionCount(FIXTURE_STATES.skirmishPendingDamage)).toBe(1)
     expect(damageAttentionCount(FIXTURE_STATES.skirmishRound2)).toBe(0)
   })

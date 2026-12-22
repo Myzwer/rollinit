@@ -3,30 +3,20 @@ import { CommandError, type ErrorCode } from '../schemas/errors'
 import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state'
 import type { DomainEvent, ReducerContext } from './contract'
 
-/**
- * Reducer context as the engine reads it. `commandId` is optional so the frozen `ReducerContext`
- * stays valid; the production wiring (api/_server) supplies it so ledger entries link to the
- * receipt (and seat projections can echo the player's own command ids). Without it the engine
- * falls back to a fresh id.
- */
-export interface EngineContext extends ReducerContext {
-  commandId?: string
-}
-
 /** Per-command working environment: the mutable draft plus deterministic inputs. */
 export interface Env {
-  ctx: EngineContext
+  ctx: ReducerContext
   now: string
   commandId: string
   events: DomainEvent[]
   data: Record<string, unknown> | undefined
 }
 
-export function createEnv(ctx: EngineContext): Env {
+export function createEnv(ctx: ReducerContext): Env {
   return {
     ctx,
     now: ctx.now,
-    commandId: ctx.commandId ?? ctx.newId(),
+    commandId: ctx.commandId,
     events: [],
     data: undefined,
   }

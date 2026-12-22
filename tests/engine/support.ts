@@ -7,7 +7,7 @@ import type { Prompt } from '../../src/schemas/prompts'
 import { createLobbyState } from '../../src/domain/lobby'
 import { reduce } from '../../src/domain/reducer'
 import { skirmishLobby } from '../../src/fixtures/states'
-import type { EngineContext } from '../../src/domain/engine-context'
+import type { ReducerContext } from '../../src/domain/contract'
 import type { ReducerOutcome } from '../../src/domain/contract'
 import { NS, T0, fid } from '../../src/fixtures/ids'
 
@@ -56,7 +56,7 @@ export class Sim {
     return out
   }
 
-  context(actor: EngineContext['actor'], commandId?: string): EngineContext {
+  context(actor: ReducerContext['actor'], commandId?: string): ReducerContext {
     return {
       actor,
       now: this.now,
@@ -64,12 +64,12 @@ export class Sim {
       newId: this.newId,
       newPublicId: this.newPublicId,
       commandId: commandId ?? this.newId(),
-      loadCreatureDefinition: (id) => this.library.get(id),
+      libraryDefinitions: Object.fromEntries(this.library),
     }
   }
 
   /** Run a command; commit on success (advances version and clock). */
-  run(actor: EngineContext['actor'], command: Command): ReducerOutcome {
+  run(actor: ReducerContext['actor'], command: Command): ReducerOutcome {
     const out = reduce(this.state, command, this.context(actor))
     if (out.ok) {
       this.state = out.state
@@ -176,7 +176,7 @@ export function lobbySim(prepared: PreparedEncounterV1): {
 export const playerUser = (participantId: string) =>
   fid(NS.user, 100 + Number.parseInt(participantId.slice(-8), 16))
 
-export const playerActor = (participantId: string): EngineContext['actor'] => ({
+export const playerActor = (participantId: string): ReducerContext['actor'] => ({
   userId: playerUser(participantId),
   role: 'player',
   participantId,

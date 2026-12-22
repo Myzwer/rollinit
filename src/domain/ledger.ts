@@ -13,9 +13,9 @@ import { addPrompt, isOpen, supersedeOpen } from './prompts'
  * origin is simply the state before the earliest live entry. This makes voids, corrections and
  * late resolution of an earlier pending hit reorder-safe (temp HP, clamping, overkill).
  *
- * Manual `hp_set` entries are checkpoints inside the timeline. Max HP during replay is the
- * creature's current max until a `max` checkpoint is reached (the prior max is not recorded by the
- * frozen AppliedChange contract; heals replayed before a later max change clamp to the current max).
+ * Manual `hp_set` entries are checkpoints inside the timeline. Every applied record carries the
+ * max HP before/after it, so the origin includes the max in force before the earliest live entry
+ * and heals replayed before a later max change clamp to the max that applied at the time.
  */
 
 type HpEntry = Exclude<LedgerEntry, { kind: 'void' }>
@@ -47,21 +47,27 @@ function liveEntries(state: LiveStateV1, creatureId: string): HpEntry[] {
 interface Origin {
   current: number
   temp: number
+  max: number
 }
 
 function captureOrigin(state: LiveStateV1, c: CreatureInstance): Origin {
   const first = liveEntries(state, c.id)[0]
-  if (!first?.applied) return { current: c.hp.current, temp: c.hp.temp }
-  return { current: first.applied.hpBefore, temp: first.applied.tempBefore }
+  if (!first?.applied) return { current: c.hp.current, temp: c.hp.temp, max: c.hp.max }
+  return {
+    current: first.applied.hpBefore,
+    temp: first.applied.tempBefore,
+    max: first.applied.maxBefore,
+  }
 }
 
 function replay(state: LiveStateV1, c: CreatureInstance, origin: Origin): void {
   let cur = origin.current
   let temp = origin.temp
-  let max = c.hp.max
+  let max = origin.max
   for (const e of liveEntries(state, c.id)) {
     const hpBefore = cur
     const tempBefore = temp
+    const maxBefore = max
     let overkill = 0
     switch (e.kind) {
       case 'damage': {
@@ -83,7 +89,15 @@ function replay(state: LiveStateV1, c: CreatureInstance, origin: Origin): void {
         }
         break
     }
-    e.applied = { hpBefore, hpAfter: cur, tempBefore, tempAfter: temp, overkill }
+    e.applied = {
+      hpBefore,
+      hpAfter: cur,
+      tempBefore,
+      tempAfter: temp,
+      overkill,
+      maxBefore,
+      maxAfter: max,
+    }
   }
   c.hp = { current: Math.min(cur, max), max, temp }
 }
@@ -130,4 +144,12 @@ export function findDamageEntry(state: LiveStateV1, id: string): DamageEntry {
 }
 
 /** Placeholder until replay fills it in (replay always runs inside mutateLedger). */
-export const UNAPPLIED = { hpBefore: 0, hpAfter: 0, tempBefore: 0, tempAfter: 0, overkill: 0 }
+export const UNAPPLIED = {
+  hpBefore: 0,
+  hpAfter: 0,
+  tempBefore: 0,
+  tempAfter: 0,
+  overkill: 0,
+  maxBefore: 1,
+  maxAfter: 1,
+}

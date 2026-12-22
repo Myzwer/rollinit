@@ -372,9 +372,10 @@ describe('errors and joins', () => {
       expect(meta.http, code).toBeGreaterThanOrEqual(400)
     }
   })
-  it('join codes are bounded and alphanumeric', () => {
+  it('join codes are bounded and alphanumeric after normalization', () => {
     expect(JoinCode.safeParse('ABCD1234').success).toBe(true)
-    for (const bad of ['short', 'has space1', 'x'.repeat(33), '<script>1', ''])
+    expect(JoinCode.parse(' abcd-efgh jkmn ')).toBe('ABCDEFGHJKMN')
+    for (const bad of ['short', 'x'.repeat(33), '<script>1', 'ab_cd_1234', ''])
       expect(JoinCode.safeParse(bad).success, bad).toBe(false)
   })
 })

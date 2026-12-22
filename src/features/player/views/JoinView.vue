@@ -8,6 +8,7 @@ import BaseButton from '@/lib/ui/BaseButton.vue'
 import BaseCard from '@/lib/ui/BaseCard.vue'
 import BaseInput from '@/lib/ui/BaseInput.vue'
 import { JoinCode, type JoinLookupResponse } from '@/schemas/commands'
+import { normalizeJoinCode } from '@/schemas/join-code'
 import { playerMessage } from '../model/messages'
 import { rememberSeat, rememberedSeat } from '../model/seatMemory'
 import { screenFor } from '../model/view'
@@ -33,7 +34,7 @@ async function lookup() {
   error.value = null
   const parsed = JoinCode.safeParse(code.value)
   if (!parsed.success) {
-    codeError.value = 'Codes are 8 or more letters and numbers.'
+    codeError.value = 'Codes are 12 letters and numbers, like ABCD-EFGH-JKMN.'
     return
   }
   codeError.value = undefined
@@ -62,7 +63,10 @@ async function claim(participantId: string) {
   error.value = null
   claiming.value = participantId
   try {
-    const res = await useAdapters().identity.claimSeat({ code: code.value.trim(), participantId })
+    const res = await useAdapters().identity.claimSeat({
+      code: normalizeJoinCode(code.value),
+      participantId,
+    })
     if (!res.ok) {
       error.value = playerMessage(res.error)
       if (res.error.code === 'seat_taken') await lookup()

@@ -239,8 +239,8 @@ export interface ActionEconomy {
   ownTurn: boolean
   action: boolean
   bonusAction: boolean
-  /** Most recent round in which a reaction was marked; the DM judges refresh timing. */
-  lastReactionRound: number | null
+  /** Engine-tracked: spent when a reaction is marked, refreshed at the creature's turn start. */
+  reactionAvailable: boolean
 }
 
 /** Derived from marked ability uses only. Unmarked table actions are invisible to the app. */
@@ -255,34 +255,12 @@ export function actionEconomy(
   const thisTurn = creature.abilityUses.filter(
     (u) => occurrence !== null && u.turnOccurrenceId === occurrence,
   )
-  const reactions = creature.abilityUses.filter((u) => typeOf.get(u.abilityId) === 'reaction')
   return {
     ownTurn,
     action: ownTurn && thisTurn.some((u) => typeOf.get(u.abilityId) === 'action'),
     bonusAction: ownTurn && thisTurn.some((u) => typeOf.get(u.abilityId) === 'bonus_action'),
-    lastReactionRound: reactions.length ? Math.max(...reactions.map((u) => u.round)) : null,
+    reactionAvailable: !creature.reaction.spent,
   }
-}
-
-/**
- * End-turn reminder: only core bonus actions that are still usable and no bonus action marked this
- * turn. Deliberately narrow so the reminder stays meaningful (no prompt for movement, passives or
- * untracked basic attacks).
- */
-export function forgottenBonusActions(
-  state: LiveStateV1,
-  def: CreatureDefinitionV1,
-  creature: CreatureInstance,
-): Ability[] {
-  if (creature.defeat === 'confirmed') return []
-  const economy = actionEconomy(state, def, creature)
-  if (!economy.ownTurn || economy.bonusAction) return []
-  return def.abilities.filter(
-    (a) =>
-      a.actionType === 'bonus_action' &&
-      a.priority === 'core' &&
-      abilityAvailability(state, def, creature, a).usable,
-  )
 }
 
 // ---- Defense helpers ------------------------------------------------------------------------------

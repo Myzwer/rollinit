@@ -114,6 +114,15 @@ export const CreatureInstance = z.strictObject({
   defeat: z.enum(['none', 'flagged', 'confirmed']),
   resources: z.record(StableId, ResourceState),
   abilityUses: z.array(AbilityUse).max(200),
+  /**
+   * Reaction availability, tracked per creature. Spent when a reaction ability is marked used;
+   * refreshed when this creature's own turn starts (each member of a shared initiative entry
+   * refreshes individually) or when the DM manually selects its turn.
+   */
+  reaction: z.strictObject({
+    spent: z.boolean(),
+    refreshedAt: IsoTimestamp.nullable(),
+  }),
   concentration: z
     .strictObject({
       abilityId: StableId.nullable(),

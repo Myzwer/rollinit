@@ -63,6 +63,13 @@ const offTurn = computed(() =>
             <dt class="text-muted">{{ d.label }}</dt>
             <dd :class="d.unknown ? 'text-attention' : ''">{{ d.text }}</dd>
           </template>
+          <template v-for="r in def.defenses.flatReductions ?? []" :key="r.id">
+            <dt class="text-muted">Reduces damage</dt>
+            <dd :title="r.text">
+              {{ r.amount }} · {{ r.damageTypes?.map(titleCase).join(', ') ?? 'all types' }}
+              <span class="text-sm text-muted">(applied automatically)</span>
+            </dd>
+          </template>
           <template v-if="def.defenses.conditionImmunities?.length">
             <dt class="text-muted">Condition immunities</dt>
             <dd>{{ def.defenses.conditionImmunities.join(', ') }}</dd>

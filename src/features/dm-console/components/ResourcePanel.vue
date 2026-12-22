@@ -50,13 +50,14 @@ function step(id: string, name: string, delta: number) {
           Bonus: {{ economy.bonusAction ? 'used' : 'available' }}
         </li>
       </template>
-      <li class="rounded-control border border-line px-2 py-1 text-muted">
-        Reaction:
-        {{
-          economy.lastReactionRound === null
-            ? 'not marked'
-            : `last marked R${economy.lastReactionRound}`
-        }}
+      <li
+        class="rounded-control border px-2 py-1"
+        :class="
+          economy.reactionAvailable ? 'border-success text-success' : 'border-line text-muted'
+        "
+        data-testid="reaction-status"
+      >
+        Reaction: {{ economy.reactionAvailable ? 'available' : 'used' }}
       </li>
       <li
         v-for="r in resources"

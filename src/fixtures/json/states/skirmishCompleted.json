@@ -152,6 +152,10 @@
       "defeat": "confirmed",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -172,6 +176,10 @@
       "defeat": "confirmed",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -192,6 +200,10 @@
       "defeat": "confirmed",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -218,6 +230,10 @@
         }
       },
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -251,6 +267,10 @@
           "at": "2026-12-22T20:00:50Z"
         }
       ],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": {
         "abilityId": "warding_veil",
         "label": "Warding Veil",
@@ -276,6 +296,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": [],
       "note": "Lorem ipsum note."
@@ -297,6 +321,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     }
@@ -857,7 +885,9 @@
         "hpAfter": 13,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 0
+        "overkill": 0,
+        "maxBefore": 22,
+        "maxAfter": 22
       },
       "resolution": {
         "kind": "auto",
@@ -901,7 +931,9 @@
         "hpAfter": 7,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 0
+        "overkill": 0,
+        "maxBefore": 22,
+        "maxAfter": 22
       },
       "resolution": {
         "kind": "auto",
@@ -955,7 +987,9 @@
         "hpAfter": 13,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 0
+        "overkill": 0,
+        "maxBefore": 40,
+        "maxAfter": 40
       },
       "resolution": {
         "kind": "auto",
@@ -999,7 +1033,9 @@
         "hpAfter": 0,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 0
+        "overkill": 0,
+        "maxBefore": 22,
+        "maxAfter": 22
       },
       "resolution": {
         "kind": "auto",
@@ -1053,7 +1089,9 @@
         "hpAfter": 0,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 5
+        "overkill": 5,
+        "maxBefore": 22,
+        "maxAfter": 22
       },
       "resolution": {
         "kind": "auto",
@@ -1077,7 +1115,9 @@
         "hpAfter": 0,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 0
+        "overkill": 0,
+        "maxBefore": 22,
+        "maxAfter": 22
       },
       "status": "resolved"
     }

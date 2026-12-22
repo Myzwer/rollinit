@@ -1,12 +1,15 @@
 import { buildProjections } from '../domain/projection'
 import {
   skirmishCompleted,
+  skirmishConcentrationCheck,
+  skirmishDefeatFlagged,
   skirmishLobby,
   skirmishPaused,
   skirmishPendingDamage,
   skirmishRound1,
   skirmishRound2,
   soloLegendaryInterlude,
+  soloCreatureTurn,
   soloVillainInterlude,
 } from './states'
 
@@ -24,6 +27,9 @@ export const FIXTURE_VERSIONS = {
   skirmishCompleted: 58,
   soloLegendaryInterlude: 22,
   soloVillainInterlude: 23,
+  skirmishConcentrationCheck: 32,
+  skirmishDefeatFlagged: 32,
+  soloCreatureTurn: 24,
 } as const
 
 export const FIXTURE_PROJECTIONS = {
@@ -46,4 +52,13 @@ export const FIXTURE_PROJECTIONS = {
     soloVillainInterlude,
     FIXTURE_VERSIONS.soloVillainInterlude,
   ),
+  skirmishConcentrationCheck: buildProjections(
+    skirmishConcentrationCheck,
+    FIXTURE_VERSIONS.skirmishConcentrationCheck,
+  ),
+  skirmishDefeatFlagged: buildProjections(
+    skirmishDefeatFlagged,
+    FIXTURE_VERSIONS.skirmishDefeatFlagged,
+  ),
+  soloCreatureTurn: buildProjections(soloCreatureTurn, FIXTURE_VERSIONS.soloCreatureTurn),
 } as const

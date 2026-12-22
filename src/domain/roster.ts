@@ -54,6 +54,7 @@ function newInstance(
     defeat: 'none',
     resources: initialResources(def),
     abilityUses: [],
+    reaction: { spent: false, refreshedAt: null },
     concentration: null,
     ongoing: [],
   }
@@ -75,8 +76,9 @@ function newCreatureSlot(state: LiveStateV1, env: Env, initiative: number | null
 }
 
 export function creatureAdd(state: LiveStateV1, env: Env, cmd: CommandOf<'creature.add'>): void {
-  const loader = env.ctx.loadCreatureDefinition
-  const raw = loader ? loader(cmd.creatureRecordId) : undefined
+  const raw = Object.hasOwn(env.ctx.libraryDefinitions, cmd.creatureRecordId)
+    ? env.ctx.libraryDefinitions[cmd.creatureRecordId]
+    : undefined
   if (raw === undefined || raw === null) fail('target_not_found', 'Library creature not found.')
   const parsed = CreatureDefinitionV1.safeParse(raw)
   if (!parsed.success) fail('invalid_command', 'That library creature needs to be fixed in prep.')

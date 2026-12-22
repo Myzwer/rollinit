@@ -143,6 +143,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -163,6 +167,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -183,6 +191,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -209,6 +221,10 @@
         }
       },
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -235,6 +251,10 @@
         }
       },
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     },
@@ -255,6 +275,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": [],
       "note": "Lorem ipsum note."
@@ -276,6 +300,10 @@
       "defeat": "none",
       "resources": {},
       "abilityUses": [],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     }

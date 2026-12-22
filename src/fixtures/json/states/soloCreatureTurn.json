@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "encounterId": "00000000-0000-4000-8000-000100000002",
+  "name": "Fixture Solo",
+  "status": "active",
+  "features": {
+    "collaboration": true,
+    "collaborationUnlockRound": 2,
+    "suggestions": true,
+    "recap": true,
+    "makeYourMark": true,
+    "playerTimer": "elapsed",
+    "streamDeck": false
+  },
+  "round": 2,
+  "turn": {
+    "occurrenceId": "00000000-0000-4000-8000-00090000006b",
+    "seq": 6,
+    "slotId": "00000000-0000-4000-8000-000300000016",
+    "round": 2,
+    "startedAt": "2026-12-22T20:06:00Z",
+    "pausedAt": null,
+    "accumulatedPauseMs": 0,
+    "endedAt": null
+  },
+  "interlude": null,
+  "collaborationUnlockedAt": "2026-12-22T20:04:10Z",
+  "nextTurnSeq": 7,
+  "participants": [
+    {
+      "id": "00000000-0000-4000-8000-000200000001",
+      "kind": "pc",
+      "displayName": "Character One",
+      "partyCharacterId": "00000000-0000-4000-8000-000b00000001"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000002",
+      "kind": "pc",
+      "displayName": "Character Two",
+      "partyCharacterId": "00000000-0000-4000-8000-000b00000002"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000003",
+      "kind": "temp_pc",
+      "displayName": "Character Three"
+    }
+  ],
+  "slots": [
+    {
+      "id": "00000000-0000-4000-8000-000300000015",
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000001",
+      "creatureIds": [],
+      "initiative": 17,
+      "initiativeSource": "player",
+      "tiebreak": 0,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000016",
+      "kind": "creatures",
+      "creatureIds": [
+        "00000000-0000-4000-8000-000400000008"
+      ],
+      "initiative": 13,
+      "initiativeSource": "prepared",
+      "tiebreak": 1,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000017",
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000002",
+      "creatureIds": [],
+      "initiative": 9,
+      "initiativeSource": "player",
+      "tiebreak": 2,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000018",
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000003",
+      "creatureIds": [],
+      "initiative": 5,
+      "initiativeSource": "player",
+      "tiebreak": 3,
+      "revealed": true
+    }
+  ],
+  "creatures": [
+    {
+      "id": "00000000-0000-4000-8000-000400000008",
+      "publicId": "c_Ue8Jo2Qx5NyP",
+      "dmLabel": "Placeholder Colossus",
+      "publicLabel": "Giant Shape",
+      "definitionKey": "00000000-0000-4000-8000-000500000005",
+      "allegiance": "enemy",
+      "visibility": "visible",
+      "slotId": "00000000-0000-4000-8000-000300000016",
+      "hp": {
+        "current": 190,
+        "max": 200,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {
+        "legendary_pool": {
+          "kind": "counter",
+          "current": 3,
+          "max": 3
+        },
+        "legendary_resist": {
+          "kind": "counter",
+          "current": 3,
+          "max": 3
+        },
+        "breath_recharge": {
+          "kind": "recharge",
+          "ready": false
+        },
+        "villain_set": {
+          "kind": "villain_actions",
+          "usedAbilityIds": [
+            "villain_opener"
+          ],
+          "lastUsedRound": 1
+        }
+      },
+      "abilityUses": [
+        {
+          "abilityId": "breath_wave",
+          "round": 1,
+          "turnOccurrenceId": "00000000-0000-4000-8000-000900000066",
+          "at": "2026-12-22T20:02:00Z"
+        },
+        {
+          "abilityId": "villain_opener",
+          "round": 1,
+          "turnOccurrenceId": null,
+          "at": "2026-12-22T20:01:00Z"
+        },
+        {
+          "abilityId": "slam",
+          "round": 2,
+          "turnOccurrenceId": "00000000-0000-4000-8000-00090000006b",
+          "at": "2026-12-22T20:06:20Z"
+        }
+      ],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
+      "concentration": null,
+      "ongoing": []
+    }
+  ],
+  "definitions": {
+    "00000000-0000-4000-8000-000500000005": {
+      "schemaVersion": 1,
+      "name": "Placeholder Colossus",
+      "source": {
+        "kind": "homebrew",
+        "label": "Synthetic fixture"
+      },
+      "size": "Huge",
+      "creatureType": "Construct",
+      "challengeRating": "12",
+      "hp": {
+        "average": 200,
+        "formula": "16d12 + 96"
+      },
+      "ac": {
+        "value": 18
+      },
+      "speeds": {
+        "walk": 40
+      },
+      "abilityScores": {
+        "str": 24,
+        "dex": 10,
+        "con": 22,
+        "int": 6,
+        "wis": 12,
+        "cha": 8
+      },
+      "saves": {
+        "con": 11,
+        "wis": 6
+      },
+      "defenses": {
+        "resistances": {
+          "status": "listed",
+          "types": [
+            "bludgeoning",
+            "piercing",
+            "slashing"
+          ]
+        },
+        "immunities": {
+          "status": "listed",
+          "types": [
+            "poison",
+            "psychic"
+          ]
+        },
+        "vulnerabilities": {
+          "status": "none"
+        },
+        "conditionImmunities": [
+          "Charmed",
+          "Frightened"
+        ]
+      },
+      "abilities": [
+        {
+          "id": "slam",
+          "name": "Slam",
+          "actionType": "action",
+          "summary": "Melee attack +11, reach 10 ft. 2d10+7 bludgeoning. Twice per action.",
+          "mechanics": {
+            "attackBonus": 11,
+            "range": "10 ft.",
+            "damage": [
+              {
+                "expression": "2d10+7",
+                "type": "bludgeoning"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "single_target"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "breath_wave",
+          "name": "Breath Wave (Recharge 5-6)",
+          "actionType": "action",
+          "summary": "60 ft. cone, CON save DC 19. 12d6 thunder, half on success.",
+          "mechanics": {
+            "saveDc": 19,
+            "saveAbility": "con",
+            "area": "60 ft. cone",
+            "damage": [
+              {
+                "expression": "12d6",
+                "type": "thunder"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "clustered_area",
+            "battlefield_control"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core",
+          "cost": {
+            "resourceId": "breath_recharge",
+            "amount": 1
+          }
+        },
+        {
+          "id": "tail_flick",
+          "name": "Tail Flick",
+          "actionType": "bonus_action",
+          "summary": "Bonus action: lorem ipsum push 10 ft. STR save DC 19.",
+          "mechanics": {
+            "saveDc": 19,
+            "saveAbility": "str"
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "escape_reposition"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "legendary_step",
+          "name": "Legendary Step",
+          "actionType": "legendary",
+          "summary": "Costs 1. Move up to half speed without provoking. Lorem ipsum.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "escape_reposition"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core",
+          "cost": {
+            "resourceId": "legendary_pool",
+            "amount": 1
+          }
+        },
+        {
+          "id": "legendary_sweep",
+          "name": "Legendary Sweep",
+          "actionType": "legendary",
+          "summary": "Costs 2. Lorem ipsum arc attack against creatures within 10 ft.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "clustered_area"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core",
+          "cost": {
+            "resourceId": "legendary_pool",
+            "amount": 2
+          }
+        },
+        {
+          "id": "villain_opener",
+          "name": "Villain Action 1: Opener",
+          "actionType": "villain",
+          "summary": "Lorem ipsum opener: reposition and mark nearby foes.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "battlefield_control"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "villain_control",
+          "name": "Villain Action 2: Crowd Control",
+          "actionType": "villain",
+          "summary": "Lorem ipsum crowd control: area effect, WIS save DC 17.",
+          "mechanics": {
+            "saveDc": 17,
+            "saveAbility": "wis"
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "battlefield_control",
+            "clustered_area"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "villain_ultimate",
+          "name": "Villain Action 3: Ultimate",
+          "actionType": "villain",
+          "summary": "Lorem ipsum ultimate: heavy damage to one target.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "single_target"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "lorem_resilience",
+          "name": "Lorem Resilience",
+          "actionType": "passive",
+          "summary": "Legendary Resistance (3/encounter): lorem ipsum, turn a failed save into a success.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "defense_survival"
+          ],
+          "views": [
+            "defense"
+          ],
+          "priority": "core"
+        }
+      ],
+      "resources": [
+        {
+          "id": "legendary_pool",
+          "name": "Legendary Actions",
+          "kind": "legendary_actions",
+          "max": 3,
+          "refresh": "start_of_own_turn"
+        },
+        {
+          "id": "legendary_resist",
+          "name": "Legendary Resistance",
+          "kind": "legendary_resistance",
+          "max": 3,
+          "refresh": "never"
+        },
+        {
+          "id": "breath_recharge",
+          "name": "Breath Wave",
+          "kind": "recharge",
+          "threshold": 5,
+          "startsReady": true
+        },
+        {
+          "id": "villain_set",
+          "name": "Villain Actions",
+          "kind": "villain_actions",
+          "actionAbilityIds": [
+            "villain_opener",
+            "villain_control",
+            "villain_ultimate"
+          ],
+          "perRoundLimit": 1,
+          "recommendedOrder": [
+            "villain_opener",
+            "villain_control",
+            "villain_ultimate"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "id": "breath_recharge_check",
+          "event": {
+            "type": "creature_turn_start"
+          },
+          "operation": {
+            "kind": "prompt_recharge",
+            "resourceId": "breath_recharge"
+          },
+          "sourceAbilityId": "breath_wave"
+        }
+      ],
+      "summary": "Solo bruiser with legendary actions, villain actions and a recharge breath.",
+      "dmNote": "Lorem ipsum creature-specific note.",
+      "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+    }
+  },
+  "prompts": [
+    {
+      "id": "00000000-0000-4000-8000-000600000387",
+      "status": "open",
+      "priority": "attention",
+      "creatureId": "00000000-0000-4000-8000-000400000008",
+      "createdAt": "2026-12-22T20:06:00Z",
+      "round": 2,
+      "kind": "recharge_check",
+      "resourceId": "breath_recharge",
+      "threshold": 5
+    }
+  ],
+  "ledger": [
+    {
+      "id": "00000000-0000-4000-8000-000700000001",
+      "seq": 1,
+      "at": "2026-12-22T20:05:20Z",
+      "round": 2,
+      "turnOccurrenceId": "00000000-0000-4000-8000-000900000069",
+      "commandId": "00000000-0000-4000-8000-000800000065",
+      "kind": "damage",
+      "targetId": "00000000-0000-4000-8000-000400000008",
+      "source": {
+        "kind": "player",
+        "participantId": "00000000-0000-4000-8000-000200000001"
+      },
+      "original": [
+        {
+          "type": "slashing",
+          "amount": 20
+        }
+      ],
+      "status": "resolved",
+      "effective": {
+        "components": [
+          {
+            "type": "slashing",
+            "original": 20,
+            "effective": 10,
+            "modifier": "resistance"
+          }
+        ],
+        "total": 10
+      },
+      "applied": {
+        "hpBefore": 200,
+        "hpAfter": 190,
+        "tempBefore": 0,
+        "tempAfter": 0,
+        "overkill": 0,
+        "maxBefore": 200,
+        "maxAfter": 200
+      },
+      "resolution": {
+        "kind": "auto",
+        "by": "system",
+        "at": "2026-12-22T20:05:20Z"
+      }
+    }
+  ],
+  "nextLedgerSeq": 2,
+  "award": null,
+  "createdAt": "2026-12-22T19:55:00Z",
+  "startedAt": "2026-12-22T20:00:00Z",
+  "completedAt": null
+}

@@ -13,7 +13,7 @@ import {
 import { findAbility, markUsed } from './abilities'
 import { isSlotActive, nextActiveSlot } from './order'
 import { addPrompt, closePrompt, isOpen, supersedeOpen } from './prompts'
-import { refreshPools, requestRecharge, spentRecharges } from './resources'
+import { refreshPools, refreshReaction, requestRecharge, spentRecharges } from './resources'
 import { unusedCoreAbilities } from './selectors'
 import { fireForAll, fireTriggers } from './triggers'
 
@@ -64,6 +64,7 @@ function mintTurn(state: LiveStateV1, env: Env, slot: InitiativeSlot): string {
 
 function turnStartEffects(state: LiveStateV1, env: Env, slot: InitiativeSlot): void {
   for (const c of creaturesInSlot(state, slot)) {
+    refreshReaction(c, env)
     if (c.defeat === 'confirmed') continue
     const def = definitionOf(state, c)
     refreshPools(c, def, 'start_of_own_turn', env)
@@ -295,13 +296,18 @@ export function turnEndMine(state: LiveStateV1, env: Env): void {
   env.data = { turnOccurrenceId: advance(state, env, 'player').turnOccurrenceId }
 }
 
-/** DM override: make `slotId` current with a fresh occurrence. Start-of-turn effects do not rerun. */
+/**
+ * DM override: make `slotId` current with a fresh occurrence. Start-of-turn effects (recharge,
+ * triggers, pool refresh) do not rerun; only reactions refresh, because the selected creatures'
+ * turn has genuinely begun.
+ */
 export function turnSelect(state: LiveStateV1, env: Env, cmd: CommandOf<'turn.select'>): void {
   const slot = findSlot(state, cmd.slotId)
   if (!isSlotActive(state, slot)) {
     fail('invalid_command', 'Everyone in that initiative entry is defeated. Restore one first.')
   }
   env.data = { turnOccurrenceId: mintTurn(state, env, slot) }
+  for (const c of creaturesInSlot(state, slot)) refreshReaction(c, env)
   emit(env, 'turn.selected', { slotId: slot.id })
 }
 

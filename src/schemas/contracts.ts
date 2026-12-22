@@ -69,6 +69,8 @@ export const PlayerSnapshot = z.strictObject({
     privateNote: PrivateNoteV1.nullable(),
     /** Suggestions where the caller is sender or recipient. */
     suggestions: z.array(SuggestionV1).max(100),
+    /** The caller's own opt-out from receiving suggestions (persisted on their seat). */
+    suggestionsOptOut: z.boolean(),
   }),
 })
 export type PlayerSnapshot = z.infer<typeof PlayerSnapshot>

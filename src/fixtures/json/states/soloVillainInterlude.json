@@ -147,6 +147,10 @@
           "at": "2026-12-22T20:01:00Z"
         }
       ],
+      "reaction": {
+        "spent": false,
+        "refreshedAt": null
+      },
       "concentration": null,
       "ongoing": []
     }
@@ -474,7 +478,9 @@
         "hpAfter": 190,
         "tempBefore": 0,
         "tempAfter": 0,
-        "overkill": 0
+        "overkill": 0,
+        "maxBefore": 200,
+        "maxAfter": 200
       },
       "resolution": {
         "kind": "auto",

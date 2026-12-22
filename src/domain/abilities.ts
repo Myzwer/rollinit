@@ -83,6 +83,7 @@ export function markUsed(
     at: env.now,
   })
   if (c.abilityUses.length > MAX_ABILITY_USES) c.abilityUses.shift()
+  if (ability.actionType === 'reaction') c.reaction = { ...c.reaction, spent: true }
   emit(env, 'ability.used', { creatureId: c.id, abilityId: ability.id })
 
   if (ability.concentration) startConcentration(state, env, c, ability.id, ability.name)
@@ -139,6 +140,18 @@ export function abilityUndoUse(
   ) {
     c.concentration = null
     supersedeOpen(state, env, (p) => p.kind === 'concentration_check' && p.creatureId === c.id)
+  }
+  if (ability.actionType === 'reaction') {
+    const since = c.reaction.refreshedAt
+    const reactionIds = new Set(
+      def.abilities.filter((a) => a.actionType === 'reaction').map((a) => a.id),
+    )
+    c.reaction = {
+      ...c.reaction,
+      spent: c.abilityUses.some(
+        (u) => reactionIds.has(u.abilityId) && (since === null || u.at >= since),
+      ),
+    }
   }
   c.ongoing = c.ongoing.filter((o) => o.abilityId !== ability.id)
   supersedeOpen(

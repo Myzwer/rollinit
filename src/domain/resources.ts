@@ -71,6 +71,12 @@ export function refreshPools(
   }
 }
 
+/** A creature's reaction refreshes when its own turn starts (or the DM selects that turn). */
+export function refreshReaction(c: CreatureInstance, env: Env): void {
+  if (c.reaction.spent) emit(env, 'reaction.refreshed', { creatureId: c.id })
+  c.reaction = { spent: false, refreshedAt: env.now }
+}
+
 /** Deterministic refresh requested by a trigger (`refresh_resource`). Counters only. */
 export function refreshCounter(
   c: CreatureInstance,

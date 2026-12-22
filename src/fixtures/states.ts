@@ -127,6 +127,7 @@ function creature(opts: {
     defeat: 'none',
     resources: initialResources(opts.def),
     abilityUses: [],
+    reaction: { spent: false, refreshedAt: null },
     concentration: null,
     ongoing: [],
     ...(opts.note ? { note: opts.note } : {}),
@@ -331,6 +332,8 @@ function hit(
       tempBefore: target.hp.temp,
       tempAfter: target.hp.temp - absorbedByTemp,
       overkill: Math.max(0, total - absorbedByTemp - target.hp.current),
+      maxBefore: target.hp.max,
+      maxAfter: target.hp.max,
     },
     resolution: { kind: 'auto', by: 'system', at: at(o.seconds) },
   }
@@ -577,7 +580,15 @@ function buildCompleted(): LiveStateV1 {
     targetId: C.raider3,
     field: 'current',
     value: 0,
-    applied: { hpBefore: r3.hp.current, hpAfter: 0, tempBefore: 0, tempAfter: 0, overkill: 0 },
+    applied: {
+      hpBefore: r3.hp.current,
+      hpAfter: 0,
+      tempBefore: 0,
+      tempAfter: 0,
+      overkill: 0,
+      maxBefore: r3.hp.max,
+      maxAfter: r3.hp.max,
+    },
     status: 'resolved',
   }
   r3.hp.current = 0
@@ -706,6 +717,108 @@ function buildSoloVillain(): LiveStateV1 {
 }
 export const soloVillainInterlude: LiveStateV1 = buildSoloVillain()
 
+// ---- Prompt states: open concentration check, flagged defeat, creature turn with recharge ------
+
+function buildConcentrationCheck(): LiveStateV1 {
+  const s = clone(skirmishRound2) as Mutable<LiveStateV1>
+  const entry = hit(s, {
+    cmd: 901,
+    byParticipant: P.pc1,
+    target: C.mage,
+    components: [{ type: 'fire', amount: 8 }],
+    effective: [{ type: 'fire', original: 8, effective: 4, modifier: 'resistance' }],
+    round: 2,
+    occurrence: 9,
+    seconds: 290,
+  })
+  s.prompts = [
+    ...s.prompts,
+    {
+      id: fid(NS.prompt, 901),
+      kind: 'concentration_check',
+      status: 'open',
+      priority: 'modal',
+      creatureId: C.mage,
+      createdAt: at(290),
+      round: 2,
+      damageEntryId: entry.id,
+      abilityId: 'warding_veil',
+      dc: 10,
+      conSaveBonus: 5,
+      neededRoll: 5,
+    },
+  ]
+  return s
+}
+
+function buildDefeatFlagged(): LiveStateV1 {
+  const s = clone(skirmishRound2) as Mutable<LiveStateV1>
+  hit(s, {
+    cmd: 902,
+    byParticipant: P.pc1,
+    target: C.raider1,
+    components: [{ type: 'slashing', amount: 9 }],
+    round: 2,
+    occurrence: 9,
+    seconds: 300,
+  })
+  s.prompts = [
+    ...s.prompts,
+    {
+      id: fid(NS.prompt, 902),
+      kind: 'defeat_confirmation',
+      status: 'open',
+      priority: 'attention',
+      creatureId: C.raider1,
+      createdAt: at(300),
+      round: 2,
+    },
+  ]
+  return s
+}
+
+function buildSoloCreatureTurn(): LiveStateV1 {
+  const s = clone(soloLegendaryInterlude) as Mutable<LiveStateV1>
+  s.interlude = null
+  s.turn = {
+    occurrenceId: occ(107),
+    seq: 6,
+    slotId: S.colossus,
+    round: 2,
+    startedAt: at(360),
+    pausedAt: null,
+    accumulatedPauseMs: 0,
+    endedAt: null,
+  }
+  s.nextTurnSeq = 7
+  const colossus = s.creatures[0]!
+  colossus.abilityUses = [
+    ...colossus.abilityUses,
+    { abilityId: 'slam', round: 2, turnOccurrenceId: occ(107), at: at(380) },
+  ]
+  s.prompts = [
+    {
+      id: fid(NS.prompt, 903),
+      kind: 'recharge_check',
+      status: 'open',
+      priority: 'attention',
+      creatureId: C.colossus,
+      createdAt: at(360),
+      round: 2,
+      resourceId: 'breath_recharge',
+      threshold: 5,
+    },
+  ]
+  return s
+}
+
+/** Mage hit by resisted fire while concentrating: one open concentration check. */
+export const skirmishConcentrationCheck: LiveStateV1 = buildConcentrationCheck()
+/** Raider dropped to 0 HP: defeat flagged, awaiting DM confirmation (never automatic). */
+export const skirmishDefeatFlagged: LiveStateV1 = buildDefeatFlagged()
+/** The colossus's own turn: slam used, bonus action unused, recharge roll open. */
+export const soloCreatureTurn: LiveStateV1 = buildSoloCreatureTurn()
+
 export const FIXTURE_STATES = {
   skirmishLobby,
   skirmishRound1,
@@ -715,4 +828,7 @@ export const FIXTURE_STATES = {
   skirmishCompleted,
   soloLegendaryInterlude,
   soloVillainInterlude,
+  skirmishConcentrationCheck,
+  skirmishDefeatFlagged,
+  soloCreatureTurn,
 } as const
