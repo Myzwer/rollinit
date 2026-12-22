@@ -1,4 +1,5 @@
-import type { Reducer } from '../../src/domain/contract'
+import type { Reducer, ResolvedContext } from '../../src/domain/contract'
+import type { Command } from '../../src/schemas/commands'
 import type { EncounterStatus, IsoTimestamp } from '../../src/schemas/common'
 import type { ErrorCode } from '../../src/schemas/errors'
 import type { LiveStateV1 } from '../../src/schemas/live-state'
@@ -48,6 +49,23 @@ export interface CommitInput {
   newStatus: EncounterStatus | null
   projections: { audience: string; projection: unknown }[]
   result: Record<string, unknown> | null
+  /** Same-transaction side effects on row data derived from (previous, next) state. */
+  effects?: CommitEffects | null
+}
+
+/**
+ * Turn-boundary transitions for player suggestions, applied atomically with the commit.
+ * Computed by a pure function of the previous and next state (never from the request).
+ */
+export interface CommitEffects {
+  suggestions: {
+    /** Recipient's turn ended: pending/delivered suggestions up to `throughRound` expire. */
+    expire: { participantId: string; throughRound: number }[]
+    /** Recipient's turn started: pending suggestions for `round` are delivered. */
+    deliver: { participantId: string; round: number }[]
+    /** Encounter finished: every open suggestion expires. */
+    expireAll: boolean
+  }
 }
 
 export type CommitOutcome =
@@ -81,6 +99,17 @@ export interface EncounterStore {
 export interface PipelineDeps {
   store: EncounterStore
   reducer: Reducer
+  /**
+   * Database lookups the reducer needs (it is pure and synchronous). Runs after authorization,
+   * on every attempt, scoped by the trusted record and actor. Defaults to an empty context.
+   */
+  resolveContext?(input: {
+    command: Command
+    record: EncounterRecord
+    access: ActorAccess
+  }): Promise<ResolvedContext>
+  /** Row side effects of a state transition (suggestion expiry/delivery). */
+  commitEffects?(prev: LiveStateV1, next: LiveStateV1): CommitEffects | null
   now(): IsoTimestamp
   newId(): string
   newPublicId(): string

@@ -1,31 +1,100 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { readServerConfig } from './config'
+import { createHealthHandler } from '../_lib/handlers'
+import type { AuthVerifier } from '../_lib/ports'
+import { createJoinHandlers } from '../join/_handler'
+import { createLibraryHandler } from '../library/_handler'
 import { SupabaseAuthVerifier } from './auth'
-import { createEngineCommandHandler } from './command-handler'
+import { createCommandHandler } from './command-handler'
+import { readServerConfig } from './config'
+import { ServiceEncounterStore } from './encounter-store'
+import { createManageHandler, createSnapshotHandler } from './handlers'
+import { ServiceLibraryStore } from './library-store'
 import { RestClient, type FetchLike } from './rest'
-import { RestEncounterStore } from './rest-store'
+import { ServiceCollabStore, ServiceJoinStore } from './row-stores'
+import type { ServiceDb } from './service-db'
+import { SnapshotService } from './snapshot'
 
 /** Random, non-sequential 16-char url-safe public id (96 bits). */
 export const newPublicId = (): string => randomBytes(12).toString('base64url')
 
 type Env = Record<string, string | undefined>
 
+export interface ServiceOptions {
+  now?: () => string
+  newId?: () => string
+  newPublicId?: () => string
+  newJoinCode?: () => string
+  maxCasAttempts?: number
+  log?: (message: string) => void
+}
+
+/**
+ * Every endpoint handler over ONE privileged ServiceDb and ONE AuthVerifier. Production passes
+ * the PostgREST RestClient + Supabase token verification; the integration tests pass a
+ * node-postgres ServiceDb (service_role) + a token-map verifier, so the code under test is the
+ * same code that serves requests.
+ */
+export function buildServices(db: ServiceDb, auth: AuthVerifier, opts: ServiceOptions = {}) {
+  const now = opts.now ?? (() => new Date().toISOString())
+  const newId = opts.newId ?? randomUUID
+  const publicId = opts.newPublicId ?? newPublicId
+  const log = opts.log
+  const store = new ServiceEncounterStore(db, () => Date.parse(now()))
+  const library = new ServiceLibraryStore(db)
+  const collab = new ServiceCollabStore(db, () => Date.parse(now()))
+  const join = createJoinHandlers(new ServiceJoinStore(db), auth)
+  return {
+    store,
+    libraryStore: library,
+    command: createCommandHandler({
+      db,
+      store,
+      collab,
+      auth,
+      now,
+      newId,
+      newPublicId: publicId,
+      ...(opts.maxCasAttempts ? { maxCasAttempts: opts.maxCasAttempts } : {}),
+      ...(log ? { log } : {}),
+    }),
+    snapshot: createSnapshotHandler(new SnapshotService(db, store), auth, log),
+    manage: createManageHandler(
+      {
+        db,
+        library,
+        now,
+        newId,
+        newPublicId: publicId,
+        ...(opts.newJoinCode ? { newJoinCode: opts.newJoinCode } : {}),
+      },
+      auth,
+      (id) => store.isOwner(id),
+      log,
+    ),
+    library: createLibraryHandler({ store: library, now, newId }, auth),
+    joinLookup: join.lookup,
+    joinClaim: join.claim,
+    health: createHealthHandler(() => store.ping()),
+  }
+}
+
+export type Services = ReturnType<typeof buildServices>
+
 /** Production services from server-only env, or null when unconfigured (routes fail closed). */
-export function createServices(env: Env, fetchImpl?: FetchLike) {
+export function createServices(env: Env, fetchImpl?: FetchLike): Services | null {
   const config = readServerConfig(env)
   if (!config) return null
   const rest = new RestClient(config, fetchImpl)
-  const store = new RestEncounterStore(rest)
-  return {
-    store,
-    commandHandler: createEngineCommandHandler({
-      store,
-      auth: new SupabaseAuthVerifier(rest),
-      library: store,
-      now: () => new Date().toISOString(),
-      newId: randomUUID,
-      newPublicId,
-      log: (m) => console.error(m),
-    }),
-  }
+  return buildServices(rest, new SupabaseAuthVerifier(rest), { log: (m) => console.error(m) })
+}
+
+/** Route helper: run a handler from configured services or fail closed with `unavailable`. */
+export async function withServices(
+  request: Request,
+  pick: (s: Services) => (request: Request) => Promise<Response>,
+  unconfigured: () => Response,
+): Promise<Response> {
+  const services = createServices(process.env)
+  if (!services) return unconfigured()
+  return pick(services)(request)
 }

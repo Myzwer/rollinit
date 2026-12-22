@@ -57,8 +57,8 @@ const value = async <T>(body: unknown): Promise<T> => {
 }
 
 describe('authorization', () => {
-  it('fails closed until production wiring exists', async () => {
-    const res = failClosed(new Request('http://local/api/library', { method: 'POST' }))
+  it('fails closed when the server is not configured', async () => {
+    const res = await failClosed(new Request('http://local/api/library', { method: 'POST' }))
     expect(res.status).toBe(503)
   })
 

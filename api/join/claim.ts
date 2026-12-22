@@ -1,11 +1,12 @@
 import { errorResponse } from '../_lib/http'
+import { withServices } from '../_server/runtime'
 import { makeError } from '../../src/schemas/errors'
 
-/**
- * POST /api/join/claim: claim (or idempotently reclaim) a seat. Built by
- * `createJoinHandlers(new SqlJoinStore(serviceRoleDb), auth).claim` once the integration lead
- * provides the server-side token verifier and service-role executor. Fails closed until then.
- */
-export function POST(_request: Request): Response {
-  return errorResponse(makeError('unavailable', 'Joining is not configured.'))
+/** POST /api/join/claim `{ code, participantId }`: atomically claim a seat (anonymous session). */
+export function POST(request: Request): Promise<Response> {
+  return withServices(
+    request,
+    (s) => s.joinClaim,
+    () => errorResponse(makeError('unavailable', 'Joining is not configured.')),
+  )
 }

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { processCommand } from '../../api/_lib/pipeline'
 import type { PipelineDeps } from '../../api/_lib/ports'
-import { SqlEncounterStore } from '../../api/_lib/sql-store'
+import { ServiceEncounterStore } from '../../api/_server/encounter-store'
 import { skirmishRound1 } from '../../src/fixtures/states'
 import type { Reducer } from '../../src/domain/contract'
 import type { LiveStateV1 } from '../../src/schemas/live-state'
@@ -15,14 +15,12 @@ import {
   type SeededEncounter,
   type TestDb,
 } from './support/harness'
+import { PgServiceDb } from './support/pg-service-db'
 
 let db: TestDb
 let ownerId: string
 
-const store = () =>
-  new SqlEncounterStore({
-    query: (text, params) => db.svc((c) => c.query(text, params)),
-  })
+const store = () => new ServiceEncounterStore(new PgServiceDb(db))
 
 /** Wraps the store so a test can assert WHY the database rejected a commit (not just that it failed). */
 function recordingStore() {

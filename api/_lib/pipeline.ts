@@ -109,7 +109,12 @@ export async function processCommand(
       }
       authorizeScoped(command, record, access)
 
+      const resolved = deps.resolveContext
+        ? await deps.resolveContext({ command, record, access })
+        : { libraryDefinitions: {} }
       const outcome = deps.reducer(record.state, command, {
+        ...resolved,
+        commandId,
         actor: {
           userId,
           role: access.role,
@@ -140,6 +145,7 @@ export async function processCommand(
         newStatus: outcome.state.status,
         projections,
         result: outcome.data ?? null,
+        effects: deps.commitEffects?.(record.state, outcome.state) ?? null,
       })
       if (committed.ok)
         return okResult(committed.status, commandId, committed.version, committed.result)

@@ -8,15 +8,13 @@ import type {
   EncounterStore,
   StoredReceipt,
 } from '../_lib/ports'
-import type { RestClient } from './rest'
+import { eq, inList, isNull, type ServiceDb } from './service-db'
 
 /**
- * EncounterStore over Supabase PostgREST with the service-role key (same semantics as
- * SqlEncounterStore: expiry filter, owner + app_owner check, durable receipts, CAS commit RPC).
- * Stored state is re-validated on read so a corrupt row can never reach the reducer.
+ * EncounterStore over the privileged ServiceDb port: lazy expiry filter, owner + app_owner check,
+ * durable receipts and the atomic CAS commit RPC. Stored state is re-validated on read so a
+ * corrupt row can never reach the reducer.
  */
-
-const enc = (v: string) => `eq.${v}`
 
 function notExpired(row: Record<string, unknown>, nowMs: number): boolean {
   if (row.expires_at === null || row.expires_at === undefined) return true
@@ -24,15 +22,15 @@ function notExpired(row: Record<string, unknown>, nowMs: number): boolean {
   return Date.parse(String(row.expires_at)) > nowMs
 }
 
-export class RestEncounterStore implements EncounterStore {
+export class ServiceEncounterStore implements EncounterStore {
   constructor(
-    private readonly rest: RestClient,
+    private readonly db: ServiceDb,
     private readonly clock: () => number = Date.now,
   ) {}
 
   private async encounterRow(encounterId: string, columns: string) {
-    const rows = await this.rest.select('encounters', {
-      id: enc(encounterId),
+    const rows = await this.db.select('encounters', {
+      id: eq(encounterId),
       select: `${columns},expires_at,keep`,
     })
     const row = rows[0]
@@ -53,16 +51,18 @@ export class RestEncounterStore implements EncounterStore {
     }
   }
 
+  async isOwner(userId: string): Promise<boolean> {
+    const rows = await this.db.select('app_owner', { user_id: eq(userId), select: 'user_id' })
+    return rows.length > 0
+  }
+
   async resolveActor(encounterId: string, userId: string): Promise<ActorAccess | null> {
     const row = await this.encounterRow(encounterId, 'id,owner_id')
     if (!row) return null
-    if (row.owner_id === userId) {
-      const owner = await this.rest.select('app_owner', { user_id: enc(userId), select: 'user_id' })
-      if (owner.length > 0) return { role: 'dm' }
-    }
-    const seats = await this.rest.select('encounter_participants', {
-      encounter_id: enc(encounterId),
-      user_id: enc(userId),
+    if (row.owner_id === userId && (await this.isOwner(userId))) return { role: 'dm' }
+    const seats = await this.db.select('encounter_participants', {
+      encounter_id: eq(encounterId),
+      user_id: eq(userId),
       select: 'id',
     })
     const pid = seats[0]?.id
@@ -70,9 +70,9 @@ export class RestEncounterStore implements EncounterStore {
   }
 
   async findReceipt(encounterId: string, commandId: string): Promise<StoredReceipt | null> {
-    const rows = await this.rest.select('encounter_command_receipts', {
-      encounter_id: enc(encounterId),
-      command_id: enc(commandId),
+    const rows = await this.db.select('encounter_command_receipts', {
+      encounter_id: eq(encounterId),
+      command_id: eq(commandId),
       select: 'actor_id,payload_hash,kind,outcome,resulting_version,result',
     })
     const r = rows[0]
@@ -89,7 +89,7 @@ export class RestEncounterStore implements EncounterStore {
   }
 
   async commit(input: CommitInput): Promise<CommitOutcome> {
-    const r = (await this.rest.rpc('commit_encounter_command', {
+    const r = (await this.db.rpc('commit_encounter_command', {
       p_encounter_id: input.encounterId,
       p_command_id: input.commandId,
       p_actor_id: input.actorId,
@@ -103,6 +103,7 @@ export class RestEncounterStore implements EncounterStore {
       p_new_status: input.newStatus,
       p_projections: input.projections,
       p_result: input.result,
+      p_effects: input.effects ?? null,
     })) as Record<string, unknown> | null
     if (!r || typeof r !== 'object') return { ok: false, code: 'internal' }
     if (r.ok === true) {
@@ -125,18 +126,32 @@ export class RestEncounterStore implements EncounterStore {
 
   /** Owner-scoped, non-deleted library definition for `creature.add` (raw; the engine validates). */
   async loadLibraryDefinition(ownerId: string, recordId: string): Promise<unknown> {
-    const rows = await this.rest.select('creatures', {
-      id: enc(recordId),
-      owner_id: enc(ownerId),
-      deleted_at: 'is.null',
+    const rows = await this.db.select('creatures', {
+      id: eq(recordId),
+      owner_id: eq(ownerId),
+      deleted_at: isNull,
       select: 'definition',
     })
     return rows[0]?.definition
   }
 
+  /** Confirmed nickname events for the given (currently public) creatures, for recap stats. */
+  async nameChangeCount(
+    encounterId: string,
+    creaturePublicIds: readonly string[],
+  ): Promise<number> {
+    if (creaturePublicIds.length === 0) return 0
+    const rows = await this.db.select('creature_nickname_events', {
+      encounter_id: eq(encounterId),
+      creature_public_id: inList(creaturePublicIds),
+      select: 'id',
+    })
+    return rows.length
+  }
+
   /** Cheap reachability check for /api/health (service-role read of one row). */
   async ping(): Promise<boolean> {
-    await this.rest.select('app_settings', { select: 'owner_id', limit: '1' })
+    await this.db.select('app_owner', { select: 'user_id', limit: '1' })
     return true
   }
 }

@@ -5,6 +5,7 @@ import {
   JoinLookupResponse,
 } from '../../src/schemas/commands'
 import { CommandError, makeError, type ApiError } from '../../src/schemas/errors'
+import { normalizeJoinCode } from '../../src/schemas/join-code'
 import { sha256Hex } from '../_lib/canonical'
 
 /**
@@ -25,8 +26,8 @@ export interface JoinStore {
 
 export type JoinResult<T> = { ok: true; result: T } | { ok: false; error: ApiError }
 
-/** Codes are hashed exactly as entered (trimmed); generation and hashing must agree on case. */
-export const hashJoinCode = (code: string): string => sha256Hex(code.trim())
+/** The only code hash: used when a lobby is created or a code replaced, and on lookup/claim. */
+export const hashJoinCode = (code: string): string => sha256Hex(normalizeJoinCode(code))
 
 const ALLOWED_FAILURES = {
   lookup: ['invite_invalid', 'rate_limited'],

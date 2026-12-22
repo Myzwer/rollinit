@@ -160,7 +160,7 @@ describe('server configuration', () => {
     const res = await POST(post('dm-token', { kind: 'encounter.pause' }))
     expect(res.status).toBe(503)
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('unavailable')
-    const health = await GET()
+    const health = await GET(new Request('http://local/api/health'))
     expect(health.status).toBe(503)
   })
 })
@@ -168,14 +168,14 @@ describe('server configuration', () => {
 describe('engine command handler over fake Supabase', () => {
   it('rejects missing and invalid tokens', async () => {
     const fake = fakeSupabase()
-    const handler = createServices(ENV, fake.fetchImpl)!.commandHandler
+    const handler = createServices(ENV, fake.fetchImpl)!.command
     expect((await handler(post(null, { kind: 'encounter.pause' }))).status).toBe(401)
     expect((await handler(post('forged', { kind: 'encounter.pause' }))).status).toBe(401)
   })
 
   it('commits a player hit and links the ledger entry to the envelope command id', async () => {
     const fake = fakeSupabase()
-    const handler = createServices(ENV, fake.fetchImpl)!.commandHandler
+    const handler = createServices(ENV, fake.fetchImpl)!.command
     const commandId = randomUUID()
     const res = await handler(
       post(
@@ -212,7 +212,7 @@ describe('engine command handler over fake Supabase', () => {
 
   it('adds a creature from the owner library only (snapshot, never client-supplied)', async () => {
     const fake = fakeSupabase()
-    const handler = createServices(ENV, fake.fetchImpl)!.commandHandler
+    const handler = createServices(ENV, fake.fetchImpl)!.command
     const add: Command = {
       kind: 'creature.add',
       creatureRecordId: LIBRARY_RECORDS.raider.id,
@@ -235,7 +235,7 @@ describe('engine command handler over fake Supabase', () => {
 
   it('never returns the service key and sends it only to Supabase', async () => {
     const fake = fakeSupabase()
-    const handler = createServices(ENV, fake.fetchImpl)!.commandHandler
+    const handler = createServices(ENV, fake.fetchImpl)!.command
     const res = await handler(post('dm-token', { kind: 'encounter.pause' }))
     const text = await res.text()
     expect(text).not.toContain(SERVICE_KEY)
@@ -250,7 +250,7 @@ describe('engine command handler over fake Supabase', () => {
     const handler = createServices(
       { SUPABASE_URL: URL_BASE, SUPABASE_SERVICE_ROLE_KEY: key },
       fake.fetchImpl,
-    )!.commandHandler
+    )!.command
     await handler(post('dm-token', { kind: 'encounter.pause' }))
     const rest = fake.calls.filter((c) => c.url.includes('/rest/v1/'))
     expect(rest.length).toBeGreaterThan(0)
@@ -262,7 +262,7 @@ describe('engine command handler over fake Supabase', () => {
   it('reports an outage as unavailable without internals', async () => {
     const fake = fakeSupabase({ failAll: true })
     const services = createServices(ENV, fake.fetchImpl)!
-    const res = await services.commandHandler(post('dm-token', { kind: 'encounter.pause' }))
+    const res = await services.command(post('dm-token', { kind: 'encounter.pause' }))
     expect(res.status).toBe(503)
     const text = await res.text()
     expect(text).not.toMatch(/network down|TypeError/)
@@ -271,7 +271,7 @@ describe('engine command handler over fake Supabase', () => {
 
   it('reports a database failure after sign-in as retryable unavailable', async () => {
     const fake = fakeSupabase({ failRest: true })
-    const handler = createServices(ENV, fake.fetchImpl)!.commandHandler
+    const handler = createServices(ENV, fake.fetchImpl)!.command
     const res = await handler(post('dm-token', { kind: 'encounter.pause' }))
     expect(res.status).toBe(503)
     const body = (await res.json()) as { error: { code: string; retryable: boolean } }

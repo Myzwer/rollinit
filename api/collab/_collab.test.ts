@@ -6,7 +6,6 @@ import {
   intel as fixtureIntel,
 } from '../../src/fixtures'
 import { payloadHash } from '../_lib/canonical'
-import type { AuthVerifier } from '../_lib/ports'
 import {
   fromRpc,
   mergeIntel,
@@ -15,7 +14,6 @@ import {
   type CollabRpc,
   type CollabStore,
 } from './_collab'
-import { createCollabHandler } from './_handler'
 
 const ENC = FIXTURE_STATES.skirmishRound2.encounterId
 const [PC1, PC2, PC3] = FIXTURE_STATES.skirmishRound2.participants.map((p) => p.id) as [
@@ -204,31 +202,5 @@ describe('upcomingTurnRound', () => {
       turn: { ...pub.turn!, current: { kind: 'participant' as const, participantId: PC3 } },
     }
     expect(upcomingTurnRound(later, PC2)).toBe(3)
-  })
-})
-
-describe('collab HTTP handler', () => {
-  const auth = (userId: string | null): AuthVerifier => ({
-    verify: async () => (userId ? { userId, isAnonymous: true } : null),
-  })
-  const post = (body: unknown) =>
-    new Request('http://x/api/collab/command', { method: 'POST', body: JSON.stringify(body) })
-
-  it('rejects unauthenticated requests and non-POST methods', async () => {
-    const { store } = fakeStore()
-    const handler = createCollabHandler(store, auth(null))
-    expect((await handler(post(envelope({ kind: 'notes.save', text: 'x' })))).status).toBe(401)
-    const authed = createCollabHandler(store, auth(USER))
-    expect((await authed(new Request('http://x', { method: 'GET' }))).status).toBe(400)
-  })
-
-  it('returns the command response for an authorized write', async () => {
-    const { store } = fakeStore()
-    const res = await createCollabHandler(
-      store,
-      auth(USER),
-    )(post(envelope({ kind: 'notes.save', text: 'x' })))
-    expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ ok: true, result: { status: 'applied' } })
   })
 })

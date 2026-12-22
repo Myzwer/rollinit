@@ -1,10 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { processCollabCommand } from '../../api/collab/_collab'
-import { SqlCollabStore } from '../../api/collab/_sql-store'
 import { processJoinClaim, processJoinLookup } from '../../api/join/_join'
-import { SqlJoinStore } from '../../api/join/_sql-store'
-import type { SqlExecutor } from '../../api/_lib/sql-store'
+import { ServiceCollabStore, ServiceJoinStore } from '../../api/_server/row-stores'
 import { skirmishRound1, skirmishRound2 } from '../../src/fixtures/states'
 import {
   claimAs,
@@ -14,6 +12,7 @@ import {
   startTestDb,
   type TestDb,
 } from './support/harness'
+import { PgServiceDb } from './support/pg-service-db'
 
 /**
  * The player API modules end-to-end against the real migrations: verified user -> processor ->
@@ -22,15 +21,15 @@ import {
  */
 let db: TestDb
 let ownerId: string
-let collab: SqlCollabStore
-let join: SqlJoinStore
+let collab: ServiceCollabStore
+let join: ServiceJoinStore
 
 beforeAll(async () => {
   db = await startTestDb()
   ownerId = await makeOwner(db)
-  const exec: SqlExecutor = { query: (text, params) => db.svc((c) => c.query(text, params)) }
-  collab = new SqlCollabStore(exec)
-  join = new SqlJoinStore(exec)
+  const service = new PgServiceDb(db)
+  collab = new ServiceCollabStore(service)
+  join = new ServiceJoinStore(service)
 })
 afterAll(async () => {
   await db?.stop()

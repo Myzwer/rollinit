@@ -8,6 +8,8 @@ import EmbeddedPostgres from 'embedded-postgres'
 import pg from 'pg'
 import { buildProjections } from '../../../src/domain/projection'
 import { skirmishLobby } from '../../../src/fixtures/states'
+import { generateJoinCode } from '../../../src/schemas/join-code'
+import { hashJoinCode } from '../../../api/join/_join'
 import type { LiveStateV1 } from '../../../src/schemas/live-state'
 
 /**
@@ -191,8 +193,8 @@ export async function makeOwner(db: TestDb): Promise<string> {
 /** Create a lobby through the privileged RPC exactly as the server would. */
 export async function seedLobby(db: TestDb, ownerId: string): Promise<SeededEncounter> {
   const state = freshLobbyState()
-  const code = `JOIN${randomUUID().replace(/-/g, '').slice(0, 12)}`
-  const codeHash = sha256(code)
+  const code = generateJoinCode()
+  const codeHash = hashJoinCode(code)
   const proj = buildProjections(state, 1)
   const projections = [
     { audience: 'public', projection: proj.public },
@@ -223,8 +225,8 @@ export async function seedState(
 ): Promise<SeededEncounter> {
   const state = rekey(template)
   const lobby = { ...structuredClone(state), status: 'lobby' as const, round: 0, turn: null }
-  const code = `JOIN${randomUUID().replace(/-/g, '').slice(0, 12)}`
-  const codeHash = sha256(code)
+  const code = generateJoinCode()
+  const codeHash = hashJoinCode(code)
   const p1 = buildProjections(lobby as LiveStateV1, 1)
   const res = await db.rpc('create_encounter', [
     ownerId,

@@ -1,11 +1,12 @@
 import { errorResponse } from '../_lib/http'
+import { withServices } from '../_server/runtime'
 import { makeError } from '../../src/schemas/errors'
 
-/**
- * POST /api/join/lookup: find a lobby by code (names-only seat list). Built by
- * `createJoinHandlers(new SqlJoinStore(serviceRoleDb), auth).lookup` once the integration lead
- * provides the server-side token verifier and service-role executor. Fails closed until then.
- */
-export function POST(_request: Request): Response {
-  return errorResponse(makeError('unavailable', 'Joining is not configured.'))
+/** POST /api/join/lookup `{ code }`: find a lobby by code (names-only seat list). */
+export function POST(request: Request): Promise<Response> {
+  return withServices(
+    request,
+    (s) => s.joinLookup,
+    () => errorResponse(makeError('unavailable', 'Joining is not configured.')),
+  )
 }
