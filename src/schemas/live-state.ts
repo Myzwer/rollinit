@@ -187,6 +187,13 @@ export const LiveStateV1Base = z.strictObject({
   round: boundedInt(0, 1000), // 0 until Begin Combat
   turn: TurnState.nullable(),
   interlude: Interlude.nullable(),
+  /**
+   * Sticky collaboration unlock. Set by the engine when the round first reaches
+   * `features.collaborationUnlockRound`; never cleared by round/turn corrections (rewinding to
+   * round 1 does not re-lock). The `collaboration` toggle still gates exposure, and hidden
+   * creatures stay protected independently (they never appear in projections).
+   */
+  collaborationUnlockedAt: IsoTimestamp.nullable(),
   /** Monotonic counter for the next turn occurrence seq. */
   nextTurnSeq: boundedInt(1, 100000),
   participants: z.array(LiveParticipant).max(12),
@@ -207,6 +214,20 @@ export const LiveStateV1Base = z.strictObject({
 export const LiveStateV1 = LiveStateV1Base.superRefine((s, ctx) => {
   const issue = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: 'custom', path, message })
+
+  if (s.status === 'lobby' && s.collaborationUnlockedAt !== null) {
+    issue(['collaborationUnlockedAt'], 'Collaboration cannot be unlocked in the lobby.')
+  }
+  if (
+    s.status !== 'lobby' &&
+    s.round >= s.features.collaborationUnlockRound &&
+    s.collaborationUnlockedAt === null
+  ) {
+    issue(
+      ['collaborationUnlockedAt'],
+      'Collaboration must be unlocked once the unlock round is reached.',
+    )
+  }
 
   const dup = (ids: string[], base: string) => {
     const seen = new Set<string>()

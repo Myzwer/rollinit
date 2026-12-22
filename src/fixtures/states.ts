@@ -173,6 +173,7 @@ export const skirmishLobby: LiveStateV1 = {
   round: 0,
   turn: null,
   interlude: null,
+  collaborationUnlockedAt: null,
   nextTurnSeq: 1,
   participants: clone(participants),
   slots: [
@@ -440,6 +441,7 @@ function buildRound2(): LiveStateV1 {
   }
   s.prompts = [concentration]
   s.round = 2
+  s.collaborationUnlockedAt = at(260) // round 2 starts: collaboration unlocks (sticky)
   s.turn = {
     occurrenceId: occ(9),
     seq: 9,
@@ -628,6 +630,7 @@ function buildSolo(): LiveStateV1 {
       kind: 'legendary',
       eligibleCreatureIds: [C.colossus],
     },
+    collaborationUnlockedAt: at(250),
     nextTurnSeq: 6,
     participants: clone(participants),
     slots: [

@@ -35,6 +35,8 @@ import {
   validateCreatureImport,
 } from '../src/schemas'
 import { buildIngestionSpecScaffold, creatureJsonSchema } from '../src/schemas/ingestion'
+import { DamageEntry, PendingReason } from '../src/schemas/damage'
+import { LiveStateV1 } from '../src/schemas/live-state'
 
 describe('concentration DC', () => {
   it.each([
@@ -395,5 +397,71 @@ describe('prepared encounters', () => {
     expect(FIXTURE_VERSIONS.skirmishLobby).toBeLessThan(FIXTURE_VERSIONS.skirmishRound1)
     expect(FIXTURE_VERSIONS.skirmishRound1).toBeLessThan(FIXTURE_VERSIONS.skirmishRound2)
     expect(FIXTURE_VERSIONS.skirmishRound2).toBeLessThan(FIXTURE_VERSIONS.skirmishCompleted)
+  })
+})
+
+describe('Gate 0: unknown defenses', () => {
+  it('unknown defenses are not a pending reason; known conditional defenses still are', () => {
+    expect(PendingReason.options).not.toContain('unknown_defenses')
+    expect(PendingReason.options).toContain('conditional_defense')
+  })
+
+  it('a hit against unknown defenses resolves normally with a DM-side per-component indication', () => {
+    const entry = skirmishRound2.ledger.find((e) => e.kind === 'damage' && e.status === 'resolved')
+    expect(entry).toBeDefined()
+    const marked = structuredClone(entry!) as DamageEntry
+    marked.effective = {
+      components: marked.original.map((c) => ({
+        type: c.type,
+        original: c.amount,
+        effective: c.amount,
+        modifier: 'defenses_unknown' as const,
+      })),
+      total: marked.original.reduce((n, c) => n + c.amount, 0),
+    }
+    expect(DamageEntry.safeParse(marked).success).toBe(true)
+    // the indication lives in the private ledger only; projections carry no modifiers
+    expect(JSON.stringify(FIXTURE_PROJECTIONS.skirmishRound2)).not.toContain('defenses_unknown')
+  })
+})
+
+describe('Gate 0: sticky collaboration unlock', () => {
+  const rewound = () => {
+    const s = structuredClone(skirmishRound2)
+    s.round = 1
+    s.turn = { ...s.turn!, round: 1 }
+    return s
+  }
+
+  it('rewinding to round one keeps collaboration unlocked', () => {
+    const s = rewound()
+    expect(LiveStateV1.safeParse(s).success).toBe(true)
+    expect(buildPublicProjection(s, 40).features.collaborationUnlocked).toBe(true)
+  })
+
+  it('hidden creatures stay protected after the rewind', () => {
+    const s = rewound()
+    const pub = buildPublicProjection(s, 40)
+    const blob = JSON.stringify([pub, ...buildSeatProjections(s, 40)])
+    for (const c of s.creatures.filter((c) => c.visibility === 'hidden')) {
+      expect(blob).not.toContain(c.publicId)
+      expect(blob).not.toContain(c.id)
+    }
+  })
+
+  it('the collaboration toggle still gates exposure', () => {
+    const s = rewound()
+    s.features = { ...s.features, collaboration: false }
+    expect(buildPublicProjection(s, 40).features.collaborationUnlocked).toBe(false)
+  })
+
+  it('integrity: never unlocked in the lobby, always unlocked at or past the unlock round', () => {
+    const lobby = {
+      ...structuredClone(skirmishLobby),
+      collaborationUnlockedAt: skirmishRound2.collaborationUnlockedAt,
+    }
+    expect(LiveStateV1.safeParse(lobby).success).toBe(false)
+    const missing = { ...structuredClone(skirmishRound2), collaborationUnlockedAt: null }
+    expect(LiveStateV1.safeParse(missing).success).toBe(false)
   })
 })

@@ -15,6 +15,7 @@
   "round": 0,
   "turn": null,
   "interlude": null,
+  "collaborationUnlockedAt": null,
   "nextTurnSeq": 1,
   "participants": [
     {

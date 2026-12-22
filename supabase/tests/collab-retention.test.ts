@@ -118,6 +118,33 @@ describe('collaboration gating', () => {
     expect(missingRes).toEqual(hiddenRes)
   })
 
+  it('stays unlocked after the DM rewinds to round 1; hidden targets stay protected', async () => {
+    const rewound = structuredClone(skirmishRound2)
+    rewound.round = 1
+    rewound.turn = { ...rewound.turn!, round: 1 }
+    const { enc, u1, visible, hidden } = await seated(rewound)
+    expect(
+      await rpc('collab_add_journal', [
+        u1,
+        enc.encounterId,
+        randomUUID(),
+        hash(),
+        visible,
+        'Lorem ipsum',
+      ]),
+    ).toMatchObject({ ok: true })
+    expect(
+      await rpc('collab_add_journal', [
+        u1,
+        enc.encounterId,
+        randomUUID(),
+        hash(),
+        hidden,
+        'Lorem ipsum',
+      ]),
+    ).toEqual({ ok: false, code: 'target_not_found' })
+  })
+
   it('non-members and released seats cannot write', async () => {
     const { enc, visible, p1, u1 } = await seated()
     const stranger = await db.newUser({ anonymous: true })

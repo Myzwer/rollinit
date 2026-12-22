@@ -39,6 +39,12 @@ export const ModifierApplied = z.enum([
   'resistance_and_vulnerability',
   'immunity',
   'manual', // DM override
+  /**
+   * The creature's defense list covering this type is `unknown`: the amount applied at face value
+   * and the DM console must indicate it. Never used when a known conditional defense may apply
+   * (that routes to adjudication via PendingReason `conditional_defense`).
+   */
+  'defenses_unknown',
 ])
 export type ModifierApplied = z.infer<typeof ModifierApplied>
 
@@ -49,11 +55,13 @@ export const EffectiveComponent = z.strictObject({
   modifier: ModifierApplied,
 })
 
-/** Why an instance could not be resolved automatically. */
+/**
+ * Why an instance could not be resolved automatically. Unknown (unspecified) defenses are NOT a
+ * reason to pend: ordinary damage applies normally and is marked `defenses_unknown` instead.
+ */
 export const PendingReason = z.enum([
   'conditional_defense', // a creature-listed conditional defense may apply
   'damaging_reaction_possible', // a reaction that could alter damage may apply
-  'unknown_defenses', // creature defenses are not specified in its definition
 ])
 
 export type EffectiveComponent = z.infer<typeof EffectiveComponent>

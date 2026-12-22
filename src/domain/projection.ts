@@ -198,9 +198,7 @@ export function buildPublicProjection(
     creatures,
     features: {
       collaborationUnlocked:
-        state.features.collaboration &&
-        live &&
-        state.round >= state.features.collaborationUnlockRound,
+        state.features.collaboration && live && state.collaborationUnlockedAt !== null,
       suggestionsEnabled: state.features.suggestions,
       recapEnabled: state.features.recap,
       playerTimer: state.features.playerTimer,

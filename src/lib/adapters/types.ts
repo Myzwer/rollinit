@@ -18,7 +18,7 @@ import type { CreatureRecordV1, PartyCharacterV1, PreparedEncounterV1 } from '@/
 
 /**
  * Client adapter contracts. Feature code depends ONLY on these interfaces (injected through
- * `useAdapters()`), never on fetch/Supabase directly, so the three feature workstreams can be
+ * `useAdapters()`), never on fetch/Supabase directly, so the feature workstreams can be
  * built and tested against the mock adapters in parallel. Production implementations are
  * written once by the integration lead; they must honor the same semantics:
  *
@@ -45,11 +45,11 @@ export interface IdentityAdapter {
   /** Current session, or null when signed out. */
   current(): Promise<Identity | null>
   /**
-   * Owner sign-in. The method (magic link vs password) is an open integration decision; the
-   * contract only exposes the outcome. Never stores or logs secrets.
+   * Owner sign-in: email + password for the single authorized DM account (Gate 0 decision).
+   * Open sign-up is not offered. Never stores, logs or puts credentials in a URL.
    */
-  signInOwner(input: { email: string; password?: string }): Promise<AdapterResult<Identity>>
-  /** Creates an anonymous guest session for a player (no personal data). */
+  signInOwner(input: { email: string; password: string }): Promise<AdapterResult<Identity>>
+  /** Creates an anonymous guest session for a player (no personal data), used by the seat-claim flow. */
   ensureGuest(): Promise<AdapterResult<Identity>>
   signOut(): Promise<void>
   /** Join flow: look up a lobby by code (rate limited, generic failure). */
