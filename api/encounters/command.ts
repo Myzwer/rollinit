@@ -1,15 +1,18 @@
 import { errorResponse } from '../_lib/http'
+import { createServices } from '../_server/runtime'
 import { makeError } from '../../src/schemas/errors'
 
 /**
- * POST /api/encounters/command: the single mechanical write endpoint (Phase 0 stub).
+ * POST /api/encounters/command: the single mechanical write endpoint.
  *
- * Production wiring (combat engine workstream): createCommandHandler(deps, auth) with
- *   - an AuthVerifier that validates the Supabase access token server-side,
- *   - SqlEncounterStore/RPC store using the service-role key from server-only env,
- *   - the engine reducer.
- * Until configured it fails closed.
+ * Verified Supabase identity -> frozen command pipeline -> combat engine reducer -> atomic CAS
+ * commit RPC (service role, server-only env). Fails closed with `unavailable` when the server
+ * is not configured.
  */
-export function POST(_request: Request): Response {
-  return errorResponse(makeError('unavailable', 'The command service is not configured.'))
+export async function POST(request: Request): Promise<Response> {
+  const services = createServices(process.env)
+  if (!services) {
+    return errorResponse(makeError('unavailable', 'The command service is not configured.'))
+  }
+  return services.commandHandler(request)
 }

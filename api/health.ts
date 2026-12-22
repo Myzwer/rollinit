@@ -1,7 +1,11 @@
 import { createHealthHandler } from './_lib/handlers'
+import { createServices } from './_server/runtime'
 
 /**
- * Phase 0 route stub. The production database check (service-role RPC ping) is wired by the
- * combat engine workstream; until then the endpoint honestly reports `unavailable` instead of faking ok.
+ * GET /api/health: reports `ok` only when a service-role read against the database succeeds;
+ * unconfigured or unreachable reports `unavailable` (never faked).
  */
-export const GET = createHealthHandler(async () => false)
+export const GET = createHealthHandler(async () => {
+  const services = createServices(process.env)
+  return services ? services.store.ping() : false
+})
