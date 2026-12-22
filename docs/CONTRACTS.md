@@ -1,4 +1,4 @@
-# Rollinit — Phase 0 contracts, decisions and open questions
+# Rollinit — contracts, decisions and open questions
 
 Status: Phase 0 foundation output. Authoritative for implementation details **below** the approved product documents (PRODUCT, WORKFLOWS, ARCHITECTURE, DESIGN, ROADMAP, ACCEPTANCE). If this file conflicts with those, the approved documents win and this file must be corrected through the integration lead. Items marked **OPEN** are unresolved and listed again in [Open questions](#open-questions).
 
@@ -70,23 +70,42 @@ Human-readable sources: `src/schemas/commands.ts` (`COMMAND_META`), `errors.ts` 
 20. **Realtime:** prefer Supabase Realtime Postgres Changes on the sanitized `encounter_projections` table (see §5), subject to integration verification.
 21. **Four workstreams; local commits allowed** (see §1).
 
-## 4. Server command pipeline (`api/_lib`)
+## 4. Server (`api/`) — integrated in Phase 2A
 
-- `processCommand(deps, userId, body)` is a pure orchestration over the `EncounterStore` port (`load`, `resolveActor`, `findReceipt`, `commit`). `SqlEncounterStore` implements it over the privileged SQL surface; `MemoryEncounterStore` mirrors the semantics for fast unit tests and is **not** a security boundary.
-- Handlers use web-standard `Request`/`Response` (`createCommandHandler`, `createHealthHandler`) so the same code runs under Vercel Functions and in tests. **OPEN:** exact Vercel function export style is unverified until the first deployment (no deploy was made).
-- Responses: `{ ok: true, result: { status: applied|duplicate|stale_noop, commandId, encounterVersion, data? } }` or `{ ok: false, error: { code, message, retryable, recoverable, currentVersion?, issues? } }`. Messages never contain hidden data, stack traces or private ids. Unexpected failures become `internal` and are logged server-side only.
-- Production wiring (**engine workstream**, in `api/encounters/**` and `api/_server/**`): an `AuthVerifier` that validates the Supabase access token server-side, a store using the service-role key from server-only env, and the engine reducer. Changes to `api/_lib/**` themselves go through the integration lead. Until then `/api/encounters/command` fails closed (`unavailable`) and `/api/health` reports `unavailable`.
+**One server-side data strategy.** Every endpoint runs over a single privileged port, `ServiceDb` (`api/_server/service-db.ts`): `select(table, postgrestQuery)` and `rpc(fn, namedArgs)`. Production uses `RestClient` (plain `fetch` to PostgREST with the server-only service-role key; no `@supabase/supabase-js` on the server). The PostgreSQL integration tests use `PgServiceDb` (`supabase/tests/support/pg-service-db.ts`, node-postgres running as `service_role` with the same PostgREST subset and named-argument RPC calls). `buildServices(db, auth)` in `api/_server/runtime.ts` builds every handler from one `ServiceDb` and one `AuthVerifier`, so the tests exercise the code that serves requests. Unconfigured servers fail closed (`unavailable`).
+
+**Authentication.** `SupabaseAuthVerifier` validates the bearer token with GoTrue (`/auth/v1/user`). Owner endpoints additionally require a non-anonymous user listed in `app_owner`. Players are anonymous Supabase users whose membership is the claimed seat (`encounter_participants.user_id`). Roles are always decided from trusted tables, never from the request body.
+
+| Endpoint (POST unless noted) | Who | What |
+|---|---|---|
+| `/api/encounters/command` | owner, seat holders | `CommandEnvelope`. Player row kinds → collaboration RPCs; DM row kinds (`seat.release`, `encounter.keep`, `encounter.delete`) → owner RPCs; everything else → engine pipeline (`processCommand` → `reduce` → `commit_encounter_command`). |
+| `/api/encounters/snapshot` | owner, seat holders | `{ encounterId }` → `DmSnapshot` (owner) or `PlayerSnapshot` (stored projections + own seat + allowed collab rows). Missing/foreign = `not_a_member`. |
+| `/api/encounters/manage` | owner | `start` (`{ requestId, preparedEncounterId }`, idempotent: `requestId` becomes the encounter id), `replace_join_code`, `list`. |
+| `/api/library` | owner | `{ op, ... }` library operations (creatures via `validateCreatureImport`, party, prepared, settings, export, restore plan/apply). |
+| `/api/join/lookup`, `/api/join/claim` | any verified session | Lobby names only / claim a seat. |
+| `GET /api/health` | public | Database reachability, no details. |
+| `/api/creatures/ai-import` | owner | Disabled (no provider selected); returns `feature_disabled`. |
+
+**Engine pipeline.** `PipelineDeps.resolveContext` loads, after authorization, what the pure reducer needs (`ReducerContext.libraryDefinitions` for an owner's `creature.add`, `collab.nameChangeCount` when an encounter completes). `PipelineDeps.commitEffects(prev, next)` derives suggestion transitions (`deliver` at the recipient's turn start, `expire` when it ends or is skipped, `expireAll` on completion/abandon), committed atomically with the state as `p_effects`. Responses: `{ ok: true, result: { status: applied|duplicate|stale_noop, commandId, encounterVersion, data? } }` or `{ ok: false, error }`; messages never contain hidden data and unexpected failures are logged server-side by name only.
+
+**Migration `20261222160000_integration.sql`** (additive; replaces functions, drops no data): `commit_encounter_command` gains `p_effects` and upserts state participants (temporary PCs) before projection validation, which now also requires a seat projection per participant; `create_encounter` is idempotent per (id, owner); `replace_join_code`; `library_apply` (atomic library writes and restores, foreign-owner rows rejected); invitation hash cleared on completion/abandon; execute granted to `service_role` only; tables added to the `supabase_realtime` publication when it exists.
+
+**Join codes** (`src/schemas/join-code.ts`): 12 characters from `ABCDEFGHJKMNPQRSTVWXYZ23456789` (no 0/O/1/I/L/U), displayed `XXXX-XXXX-XXXX`. Create, lookup and claim all use `normalizeJoinCode` (uppercase, spaces and hyphens removed) and `hashJoinCode = sha256(normalized)`. Only the hash is stored; unredeemed invitations expire after 12 hours; replacing a code keeps claimed seats.
+
+**OPEN:** the Vercel web-handler export style (`export function POST(request)`) is unverified until an authorized deployment.
 
 ## 5. Snapshot and realtime contract
 
 - Two snapshot shapes (`DmSnapshot`, `PlayerSnapshot` in `contracts.ts`). The server chooses the shape from verified membership; a player never receives `LiveStateV1`.
 - Realtime delivers only `RealtimeSignal { encounterId, scope: projection|collab|seats, version }`. Payloads are never used as data. Clients **refetch**, apply a snapshot only if its `version` is newer, coalesce bursts into at most one extra fetch, and refetch on reconnect/wake/focus. No replay, no offline mutation queue, no client reconciliation.
 - Connection states: `connecting | live | reconnecting | offline | backend_unavailable`. Mechanical writes are allowed only when `live` (`useConnectionStore().writesAllowed`).
-- **Transport (Gate 0):** prefer Supabase Realtime **Postgres Changes** on the sanitized `encounter_projections` table (RLS limits each client to the public row and its own seat row), used purely as a version signal. Still to verify at integration against a real Supabase stack: RLS-filtered delivery, publication membership, and reconnect behaviour. Private Broadcast remains the fallback; the client contract above is unchanged either way.
+- **Transport:** `createSupabaseAdapters` subscribes with `@supabase/realtime-js` to Postgres Changes on `encounter_projections`, `encounter_participants` and the five collaboration tables, filtered by encounter, with the user's access token. RLS limits which row events each user receives; events are signals only and every one triggers an authorized snapshot refetch. Unverified until a real Supabase stack: RLS-filtered delivery, publication membership and reconnect behaviour. Private Broadcast remains the fallback; the client contract is unchanged either way.
 
 ## 6. Client structure
 
-**Adapters** (`src/lib/adapters/types.ts`): `IdentityAdapter`, `CommandAdapter`, `SnapshotAdapter`, `RealtimeAdapter`, `HealthAdapter`, `LibraryAdapter`. Features call `useAdapters()`; they never import fetch/Supabase. `createMockAdapters({ role, scenario })` serves fixtures (snapshots are re-validated with the real strict schemas) and enforces the real `COMMAND_META` roles/lifecycle/idempotency, but does **not** run game logic.
+**Adapters** (`src/lib/adapters/types.ts`): `IdentityAdapter`, `CommandAdapter`, `SnapshotAdapter`, `RealtimeAdapter`, `HealthAdapter`, `LibraryAdapter`. Features call `useAdapters()`; they never import fetch/Supabase. Production: `createSupabaseAdapters` (`src/lib/adapters/supabase/`) — `@supabase/auth-js` for owner password and anonymous guest sessions, `/api/*` for every read and write, realtime signals as above. `main.ts` always registers them in production builds. The mocks (`createMockAdapters({ role, scenario })`, fixtures re-validated with the strict schemas, no game logic) load only through a dynamic import on a development server without `VITE_ADAPTERS=supabase`; the DM `?fixture=` preview and `/play-demo` are development-only and absent from production bundles. The only fixture content in a production bundle is the synthetic creature examples in the ingestion spec prompt.
+
+**Layouts:** `RouteMeta.layout: 'fill'` (used by the live console) makes the shell exactly viewport-height on tablet/desktop with an unpadded, non-scrolling main region; views scroll their own regions.
 
 **Store ownership** (single writer each):
 
@@ -99,7 +118,7 @@ Human-readable sources: `src/schemas/commands.ts` (`COMMAND_META`), `errors.ts` 
 
 Server data is never copied into feature stores; features read it through the snapshot store and derive view models with pure functions.
 
-**Routes** (`meta: { title, owner, requires, area }`; guards are UX only, the server re-authorizes):
+**Routes** (`meta: { title, owner, requires, area, layout? }`; guards are UX only, the server re-authorizes):
 
 | Route | Owner | Access | Data |
 |---|---|---|---|
@@ -119,14 +138,16 @@ Server data is never copied into feature stores; features read it through the sn
 
 `supabase/tests/*` runs on a real throw-away PostgreSQL cluster with Supabase-compatible roles (see §8): catalog-level privilege audits (anon/authenticated/PUBLIC), direct-write and direct-RPC denial for signed-in players, RLS reads for player/other player/DM/non-member/anon, hidden-combatant leakage scan of everything a player can read, private-note isolation, seat release, expiry hiding, CAS under real parallelism, idempotent replay after state moved on, command-id reuse, stale occurrence no-op (including parallel double advance), lifecycle parity between SQL and TypeScript, projection forbidden-key/version rejection with rollback, join rate limiting and seat-claim races, collaboration gating, retention sweep scope.
 
-**Not proven yet:** behaviour on a real Supabase stack (GoTrue email/password and anonymous sign-in, PostgREST exposure of `public` functions, Realtime Postgres Changes), deployment under Vercel, and anything Phase 1 builds (engine rules).
+Phase 2A adds `supabase/tests/integration-flow.test.ts`: the real endpoint handlers (`buildServices`) over the real engine and SQL commit functions — creature import, prepared encounter, idempotent start, join with a formatted lower-case code, code replacement, temporary PCs, shared initiative, mixed damage with resistance and a flat reduction, duplicate and reused command ids, concentration prompt, concurrent player/DM advance, stale guards, pending conditional damage, historical correction, reveal, suggestion delivery/expiry/opt-out, collaboration unlock and stale intel, refresh recovery, stranger denial, completion recap and closed invitation, and legendary/villain interludes. Player responses are scanned as raw HTTP text for hidden data.
+
+**Not proven yet:** behaviour on a real Supabase stack (GoTrue email/password and anonymous sign-in, PostgREST exposure and named-argument RPC calls, Realtime Postgres Changes under RLS), the browser adapters against it, and deployment under Vercel.
 
 ## 8. Running things locally
 
 ```
 nvm use                # Node 24 (.nvmrc)
 npm ci
-npm run dev            # SPA with mock adapters (VITE_ADAPTERS defaults to mock)
+npm run dev            # SPA with mock adapters (VITE_ADAPTERS=supabase uses the real adapters)
 npm run check          # typecheck + lint + format + schema drift + all tests + build
 npm test               # unit + dom (fast, no DB)
 npm run test:db        # real PostgreSQL via embedded-postgres (no Docker, no network)
@@ -137,13 +158,27 @@ npm run schema:generate / schema:check
 
 ## 9. Open questions
 
-Resolved at Gate 0: unknown defenses (§3.16), collaboration re-lock (§3.17), realtime transport preference (§3.20, verification remains in item 1), route ownership (§1), owner sign-in (§3.19), commit approval (§1), projector ownership (engine, §1).
+Resolved in Phase 2A: production store/auth client (one `ServiceDb` over PostgREST + `@supabase/auth-js`/`@supabase/realtime-js` in the browser), suggestion expiry (engine effects committed atomically), library write path (`library_apply`).
 
-Still open (none blocks starting the four workstreams; all features build against mocks/fixtures first):
+Decisions made in Phase 2A:
 
-1. **Real Supabase verification** (integration lead): anonymous sign-ins enabled for guests while open sign-up stays disabled; email/password for the owner; Realtime Postgres Changes delivery under RLS. Account/project settings are not touched without owner approval. Blocks only real end-to-end wiring.
-2. **Production store/auth client** (`@supabase/supabase-js` vs `pg` over the existing ports) and its dependency: `@supabase/supabase-js` and `@vercel/node` are not installed; adding either changes the lockfile (integration lead). Blocks only the engine's production wiring, not reducer work.
-3. **Vercel handler export style** is unverified until an authorized deployment (§4).
-4. **Suggestion expiry at turn end** is not implemented in SQL (status `expired` exists); the engine marks delivered suggestions expired when the recipient's turn ends. Engine scope.
-5. **Library write path.** The migrations grant no library write RPCs; prep's server routes either write through service-role table access or need new privileged functions (an integration-lead migration patch). Decide when prep starts persistence; mocks unblock UI work.
-6. **Dev-tooling audit.** `npm audit --omit=dev` reports 0; the full audit reports 5 moderate advisories in the dev-only chain `@vue/test-utils → js-beautify → editorconfig/glob → minimatch`. Nothing ships to the browser. Non-blocking.
+- Flat damage reductions apply once per damage instance, before resistance, consumed across eligible components in order; immune components are skipped. Anything conditional stays DM-adjudicated.
+- A suggestion's recipient sees it only once it is delivered at the start of their turn; senders see their own pending and expired suggestions.
+- Reactions refresh at the start of each creature's own turn (including every creature in a shared slot and a DM `turn.select`).
+- The end-of-turn reminder is decided by the engine (first Next Turn raises it, the next continues); the console only displays it.
+- The invitation hash is cleared when an encounter completes or is abandoned.
+
+Still open:
+
+1. **Real Supabase verification** (see §10). Account/project settings are not touched without owner approval.
+2. **Vercel handler export style** is unverified until an authorized deployment.
+3. **AI importer provider** stays unselected and disabled.
+4. **Dev-tooling audit.** The full audit's moderate advisories are in the dev-only test chain; nothing ships to the browser. Non-blocking.
+
+## 10. Prerequisites for a real Supabase + Vercel deployment (not done; needs owner approval)
+
+1. A Supabase project created or chosen by the owner (none was created, modified or reused).
+2. Auth settings: email/password for the owner; **anonymous sign-ins enabled**; **open sign-up disabled**. Create the owner user, then insert its id into `public.app_owner`.
+3. Apply `supabase/migrations/*` in order to an empty project (non-destructive; never against an unrelated database). Confirm the `supabase_realtime` publication exists before the integration migration, or re-run its publication block.
+4. Vercel environment: server-only `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; browser `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (`VITE_ADAPTERS` is ignored by production builds). Never prefix the service-role key with `VITE_`.
+5. Verify on the real stack: owner sign-in and anonymous join, PostgREST named-argument RPC calls with the service role, Realtime delivery filtered by RLS (player receives public + own seat only), function export style and cold-start behaviour, and the scheduled retention sweep.
