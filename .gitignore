@@ -1,0 +1,35 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vercel/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Secrets and local configuration (commit .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+.supabase/
+
+# Private data: owner-supplied source material, exports, backups, local DB data
+data/
+backups/
+private/
+exports/
+*.backup.json
+.pgdata/
+.test-pgdata/
+
+# Test artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
