@@ -7,7 +7,7 @@ import { boundedInt } from './common'
  * Changing a default is a contract change.
  */
 export const FeatureToggles = z.strictObject({
-  /** Player shared intel/nicknames/journals. Unlocks at `collaborationUnlockRound`. */
+  /** Player shared intel/nicknames/journals. Unlocks once the round first reaches `collaborationUnlockRound` (sticky). */
   collaboration: z.boolean(),
   /** First round in which collaboration unlocks for players (damage is available in round 1). */
   collaborationUnlockRound: boundedInt(1, 20),

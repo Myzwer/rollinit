@@ -20,10 +20,9 @@ import { PublicProjectionV1, SeatProjectionV1 } from './projection'
  * There are no per-second timer messages: elapsed time is derived locally from the
  * authoritative turn start / pause timestamps.
  *
- * Transport decision (to be validated at integration against a local Supabase stack, see
- * docs/CONTRACTS.md): Realtime Postgres Changes (or private Broadcast) on the dedicated
- * projection/collab tables, treated purely as a signal. The signal payload is never trusted
- * as data.
+ * Transport (Gate 0, pending verification against a real Supabase stack, see docs/CONTRACTS.md):
+ * prefer Realtime Postgres Changes on the sanitized projection table, treated purely as a signal.
+ * Private Broadcast is the fallback. The signal payload is never trusted as data.
  */
 
 // ---- Snapshots -------------------------------------------------------------------------------

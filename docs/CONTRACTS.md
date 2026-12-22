@@ -4,26 +4,32 @@ Status: Phase 0 foundation output. Authoritative for implementation details **be
 
 ## 1. Repository map and ownership
 
-| Path | Purpose | Owner after Gate 0 |
-|---|---|---|
-| `src/schemas/` | Canonical Zod schemas and inferred types: creature, live state, projections, commands, errors, contracts, export, import, ingestion | **Integration lead only** |
-| `src/domain/` | Pure engine contract (`contract.ts`), turn-order helpers, **reference** projector | Engine workstream (contract file: integration lead) |
-| `src/fixtures/` | Synthetic fixtures (TS) and generated canonical JSON in `src/fixtures/json/` | Integration lead (add new fixtures per workstream via the lead) |
-| `supabase/migrations/` | PostgreSQL schema, RLS/grants, privileged functions | **Integration lead only** |
-| `supabase/tests/` | Real-Postgres security and concurrency tests | Integration lead; workstreams may add files |
-| `api/_lib/` | Server command pipeline, store ports, SQL/memory stores, HTTP helpers | Integration lead |
-| `api/**` routes | Vercel functions (Phase 0: stubs that fail closed) | Backend/engine workstream |
-| `src/lib/adapters/` | Client adapter **interfaces**, registry, mock adapters | Integration lead (mocks may be extended) |
-| `src/lib/stores/` | Snapshot, connection, identity stores | Integration lead |
-| `src/lib/ui/`, `src/styles/`, `src/lib/shortcuts/` | Design system | Integration lead; additions by request |
-| `src/router/index.ts`, `src/components/` (shell) | Router assembly, app shell | Integration lead |
-| `src/features/prep/` | Library, roster, encounter builder, settings/backup | **Prep workstream** |
-| `src/features/dm-console/` | Live lobby + console, overrides | **DM console workstream** |
-| `src/features/player/` | Join, lobby, live companion, recap | **Player workstream** |
-| `scripts/` | `generate-schema-artifacts.ts` | Integration lead |
-| `docs/generated/` | **Generated**: never edit by hand (`npm run schema:generate`) | n/a |
+Gate 0 approved four Phase 1 workstreams: **Combat engine**, **Preparation and ingestion**, **DM console**, **Player companion**. The real combat engine belongs to the engine workstream, not the integration lead. Everything not listed under a workstream is shared and frozen: it changes only through a coordinated integration-lead patch, a committed baseline and rebases of affected branches. A workstream may always *add new files* inside its own paths.
 
-Workstreams edit only their own `features/<name>/` folder (including its `routes.ts`). A change to anything shared needs a coordinated patch by the integration lead, a committed baseline and rebases of affected branches.
+| Workstream | Owns (create/edit) | Notes |
+|---|---|---|
+| **Combat engine** | `src/domain/**` except `src/domain/contract.ts`; `api/encounters/**`; `api/health.ts`; new server-only wiring files under `api/_server/**`; engine tests (`src/domain/**/*.test.ts`, `tests/engine/**`, new `supabase/tests/engine-*.test.ts`) | Owns the real reducer, the projector (`src/domain/projection.ts`) and production reducer wiring into `createCommandHandler`. Must keep `PublicProjectionV1`/`SeatProjectionV1` and `tests/contracts.test.ts` passing. No UI. |
+| **Preparation and ingestion** | `src/features/prep/**`; `api/creatures/**`; `api/library/**`; `docs/ingestion-spec-v1.md`; new `supabase/tests/prep-*.test.ts` | Routes `/encounters*`, `/library*`, `/party`, `/settings`, including the **Start encounter** action (calls `library.startEncounter`, then navigates to the DM lobby). |
+| **DM console** | `src/features/dm-console/**`; `api/streamdeck/**` (only once Stream Deck is verified/enabled) | Routes `/live/:id/lobby` (**DM lobby**: review initiative, seats, Begin Combat) and `/live/:id`. All mutations via `CommandAdapter`. |
+| **Player companion** | `src/features/player/**`; `api/join/**`; `api/collab/**`; new `supabase/tests/player-*.test.ts` | Routes `/join`, `/join/:code`, `/play/:id/lobby` (**player lobby**: own initiative), `/play/:id`, `/play/:id/recap`. Collaboration writes go through the existing row-command RPCs. |
+
+**Shared integration interfaces (integration lead, frozen during Phase 1):**
+
+| Path | Purpose |
+|---|---|
+| `src/schemas/**` | Canonical Zod schemas and inferred types |
+| `src/domain/contract.ts` | Reducer/context/outcome types |
+| `src/fixtures/**` (incl. generated `json/`) | Synthetic fixtures; new fixtures via the lead |
+| `supabase/migrations/**`, `supabase/tests/support/**`, existing `supabase/tests/*.test.ts` | Schema, RLS/grants, privileged functions, DB harness |
+| `api/_lib/**` | Command pipeline, store ports, SQL/memory stores, HTTP helpers |
+| `src/lib/adapters/**` (types, registry, mocks, future production adapters), `src/lib/stores/**` | Client adapter interfaces and stores; production adapters are wired by the lead at integration |
+| `src/lib/ui/**`, `src/lib/shortcuts/**`, `src/styles/**` | Design system and tokens; additions by request |
+| `src/router/index.ts`, `src/router/meta.d.ts`, `src/components/**`, `src/views/**`, `src/App.vue`, `src/main.ts`, `index.html` | Router assembly and app shell (each workstream edits only its own `features/<name>/routes.ts`) |
+| `package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.js`, `.prettierrc*`, `.prettierignore`, `.gitignore` | Tooling; dependency additions go through the lead |
+| `scripts/**`, `docs/generated/**` (generated), `docs/CONTRACTS.md`, `tests/contracts.test.ts`, `tests/support/**` | Generators, contract docs and contract tests |
+| `AGENTS.md`, `00-START-HERE.md`, `docs/{PRODUCT,WORKFLOWS,ARCHITECTURE,DESIGN,ROADMAP,ACCEPTANCE}.md` | Approved handoff documents |
+
+**Commits (Gate 0):** agents may commit completed, verified work locally within their assigned worktree and paths. No merges, pushes, deployments or hosted-resource changes without explicit authorization.
 
 ## 2. Contract index
 
@@ -55,19 +61,28 @@ Human-readable sources: `src/schemas/commands.ts` (`COMMAND_META`), `errors.ts` 
 14. **Concentration DC** = `min(30, max(10, floor(damage / 2)))`, no prompt for damage ≤ 0.
 15. **Hidden target = nonexistent target** for players (`target_not_found`, identical body) in both command and collaboration paths.
 
+**Gate 0 decisions (applied to the contracts):**
+
+16. **Unknown defenses apply normally.** When a creature's defense list for a damage type is `unknown`, ordinary damage resolves at face value and the effective component is marked `modifier: "defenses_unknown"` (private ledger; DM console shows an indication; never projected). `unknown_defenses` is **not** a `PendingReason`. A known conditional defense that may affect the damage still pends with `conditional_defense` and a `damage_adjudication` prompt.
+17. **Collaboration unlock is sticky.** `LiveStateV1.collaborationUnlockedAt` is set by the engine when the round first reaches `features.collaborationUnlockRound` and is never cleared by round/turn corrections; rewinding to round 1 does not re-lock. Integrity: null in the lobby, non-null at/after the unlock round. The projector exposes `features.collaborationUnlocked = features.collaboration && live && collaborationUnlockedAt !== null`, which the SQL row commands already read. Hidden creatures remain protected independently (absent from every projection; `target_not_found`).
+18. **Route ownership** as in §1 and §6.
+19. **Owner authentication:** email + password for the single DM account (`IdentityAdapter.signInOwner({ email, password })`). Players use the anonymous session + seat-claim flow (`ensureGuest`, `lookupLobby`, `claimSeat`).
+20. **Realtime:** prefer Supabase Realtime Postgres Changes on the sanitized `encounter_projections` table (see §5), subject to integration verification.
+21. **Four workstreams; local commits allowed** (see §1).
+
 ## 4. Server command pipeline (`api/_lib`)
 
 - `processCommand(deps, userId, body)` is a pure orchestration over the `EncounterStore` port (`load`, `resolveActor`, `findReceipt`, `commit`). `SqlEncounterStore` implements it over the privileged SQL surface; `MemoryEncounterStore` mirrors the semantics for fast unit tests and is **not** a security boundary.
 - Handlers use web-standard `Request`/`Response` (`createCommandHandler`, `createHealthHandler`) so the same code runs under Vercel Functions and in tests. **OPEN:** exact Vercel function export style is unverified until the first deployment (no deploy was made).
 - Responses: `{ ok: true, result: { status: applied|duplicate|stale_noop, commandId, encounterVersion, data? } }` or `{ ok: false, error: { code, message, retryable, recoverable, currentVersion?, issues? } }`. Messages never contain hidden data, stack traces or private ids. Unexpected failures become `internal` and are logged server-side only.
-- Production wiring (integration lead): an `AuthVerifier` that validates the Supabase access token server-side, a store using the service-role key from server-only env, and the Phase 1 reducer. Until then `/api/encounters/command` fails closed (`unavailable`) and `/api/health` reports `unavailable`.
+- Production wiring (**engine workstream**, in `api/encounters/**` and `api/_server/**`): an `AuthVerifier` that validates the Supabase access token server-side, a store using the service-role key from server-only env, and the engine reducer. Changes to `api/_lib/**` themselves go through the integration lead. Until then `/api/encounters/command` fails closed (`unavailable`) and `/api/health` reports `unavailable`.
 
 ## 5. Snapshot and realtime contract
 
 - Two snapshot shapes (`DmSnapshot`, `PlayerSnapshot` in `contracts.ts`). The server chooses the shape from verified membership; a player never receives `LiveStateV1`.
 - Realtime delivers only `RealtimeSignal { encounterId, scope: projection|collab|seats, version }`. Payloads are never used as data. Clients **refetch**, apply a snapshot only if its `version` is newer, coalesce bursts into at most one extra fetch, and refetch on reconnect/wake/focus. No replay, no offline mutation queue, no client reconciliation.
 - Connection states: `connecting | live | reconnecting | offline | backend_unavailable`. Mechanical writes are allowed only when `live` (`useConnectionStore().writesAllowed`).
-- **OPEN:** transport (Supabase Realtime Postgres Changes on `encounter_projections` vs private Broadcast) must be validated at integration against a local Supabase stack. The contract above holds for both.
+- **Transport (Gate 0):** prefer Supabase Realtime **Postgres Changes** on the sanitized `encounter_projections` table (RLS limits each client to the public row and its own seat row), used purely as a version signal. Still to verify at integration against a real Supabase stack: RLS-filtered delivery, publication membership, and reconnect behaviour. Private Broadcast remains the fallback; the client contract above is unchanged either way.
 
 ## 6. Client structure
 
@@ -104,7 +119,7 @@ Server data is never copied into feature stores; features read it through the sn
 
 `supabase/tests/*` runs on a real throw-away PostgreSQL cluster with Supabase-compatible roles (see §8): catalog-level privilege audits (anon/authenticated/PUBLIC), direct-write and direct-RPC denial for signed-in players, RLS reads for player/other player/DM/non-member/anon, hidden-combatant leakage scan of everything a player can read, private-note isolation, seat release, expiry hiding, CAS under real parallelism, idempotent replay after state moved on, command-id reuse, stale occurrence no-op (including parallel double advance), lifecycle parity between SQL and TypeScript, projection forbidden-key/version rejection with rollback, join rate limiting and seat-claim races, collaboration gating, retention sweep scope.
 
-**Not proven yet:** behaviour on a real Supabase stack (GoTrue anonymous sign-in, PostgREST exposure of `public` functions, Realtime), deployment under Vercel, and anything Phase 1 builds (engine rules).
+**Not proven yet:** behaviour on a real Supabase stack (GoTrue email/password and anonymous sign-in, PostgREST exposure of `public` functions, Realtime Postgres Changes), deployment under Vercel, and anything Phase 1 builds (engine rules).
 
 ## 8. Running things locally
 
@@ -122,15 +137,13 @@ npm run schema:generate / schema:check
 
 ## 9. Open questions
 
-1. **Unknown defenses.** The creature schema supports `unknown` damage-type lists. Recommendation for the engine: apply normal damage and flag the entry for DM review rather than guessing.
-2. **Collaboration re-lock.** If the DM rewinds to round 1, should collaboration re-lock? Current behaviour follows the public projection (`collaborationUnlocked` derives from the round), so it re-locks; confirm.
-3. **Realtime transport** (see §5).
-4. **Supabase anonymous sign-ins** must be enabled for guests while open sign-ups can stay disabled for everyone else: verify the actual project settings at integration (an account-level setting this phase cannot touch).
-5. **Production store/auth adapter** (`supabase-js` RPC vs `pg`) is undecided; the ports make either viable. `@supabase/supabase-js` and `@vercel/node` were intentionally not added in Phase 0.
-6. **Suggestion expiry at turn end** is not implemented in SQL (status `expired` exists); the engine/command layer should mark delivered suggestions when the recipient's turn ends.
-7. **Projector ownership.** The reference projector is in Phase 0 so the leak rules are testable; the engine workstream owns it afterwards but must keep `PublicProjectionV1`/`SeatProjectionV1` and the tests in `tests/contracts.test.ts`.
-8. **Route ownership:** the DM lobby/console routes belong to dm-console; everything under `/encounters`, `/library`, `/party`, `/settings` belongs to prep. Confirm.
-9. **Owner sign-in method** (magic link vs password) is not decided; `IdentityAdapter.signInOwner` accepts either.
-10. **Commit approval.** The user-level rule says commit only after approval, while `00-START-HERE.md` instructs committing the verified foundation. Phase 0 followed the START-HERE instruction (local commits only, nothing pushed).
-11. **Dev-tooling audit.** `npm audit --omit=dev` reports 0 vulnerabilities; the full audit reports 5 moderate advisories, all in the dev-only chain `@vue/test-utils → js-beautify → editorconfig/glob → minimatch`. Nothing ships to the browser. Review before Gate 0.
-12. **Vercel handler style** (see §4).
+Resolved at Gate 0: unknown defenses (§3.16), collaboration re-lock (§3.17), realtime transport preference (§3.20, verification remains in item 1), route ownership (§1), owner sign-in (§3.19), commit approval (§1), projector ownership (engine, §1).
+
+Still open (none blocks starting the four workstreams; all features build against mocks/fixtures first):
+
+1. **Real Supabase verification** (integration lead): anonymous sign-ins enabled for guests while open sign-up stays disabled; email/password for the owner; Realtime Postgres Changes delivery under RLS. Account/project settings are not touched without owner approval. Blocks only real end-to-end wiring.
+2. **Production store/auth client** (`@supabase/supabase-js` vs `pg` over the existing ports) and its dependency: `@supabase/supabase-js` and `@vercel/node` are not installed; adding either changes the lockfile (integration lead). Blocks only the engine's production wiring, not reducer work.
+3. **Vercel handler export style** is unverified until an authorized deployment (§4).
+4. **Suggestion expiry at turn end** is not implemented in SQL (status `expired` exists); the engine marks delivered suggestions expired when the recipient's turn ends. Engine scope.
+5. **Library write path.** The migrations grant no library write RPCs; prep's server routes either write through service-role table access or need new privileged functions (an integration-lead migration patch). Decide when prep starts persistence; mocks unblock UI work.
+6. **Dev-tooling audit.** `npm audit --omit=dev` reports 0; the full audit reports 5 moderate advisories in the dev-only chain `@vue/test-utils → js-beautify → editorconfig/glob → minimatch`. Nothing ships to the browser. Non-blocking.
