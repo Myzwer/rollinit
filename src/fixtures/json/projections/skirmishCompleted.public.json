@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "audience": "public",
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "version": 58,
+  "status": "completed",
+  "name": "Fixture Skirmish",
+  "round": 3,
+  "orderMode": "full",
+  "order": [
+    {
+      "kind": "participant",
+      "entryId": "00000000-0000-4000-8000-000300000001",
+      "participantId": "00000000-0000-4000-8000-000200000001",
+      "initiative": 18
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000002",
+      "creaturePublicIds": [
+        "c_Wd5Nf8Sg3HqJ"
+      ],
+      "initiative": 16
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000003",
+      "creaturePublicIds": [
+        "c_Bk9Pe2Xa7RvL"
+      ],
+      "initiative": 14
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000004",
+      "creaturePublicIds": [
+        "c_Qx7Lm2Vt9KpA",
+        "c_Hn4Zr8Wb1EsD",
+        "c_Tj6Yc3Ud5GfM"
+      ],
+      "initiative": 12
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000005",
+      "creaturePublicIds": [
+        "c_Zm1Ct6Ly4OuK"
+      ],
+      "initiative": 11
+    },
+    {
+      "kind": "participant",
+      "entryId": "00000000-0000-4000-8000-000300000006",
+      "participantId": "00000000-0000-4000-8000-000200000002",
+      "initiative": 10
+    },
+    {
+      "kind": "participant",
+      "entryId": "00000000-0000-4000-8000-000300000008",
+      "participantId": "00000000-0000-4000-8000-000200000003",
+      "initiative": 6
+    }
+  ],
+  "turn": {
+    "occurrenceId": "00000000-0000-4000-8000-000900000009",
+    "round": 2,
+    "startedAt": "2026-12-22T20:04:20Z",
+    "pausedAt": null,
+    "accumulatedPauseMs": 0,
+    "endedAt": "2026-12-22T20:08:20Z",
+    "current": {
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000001"
+    },
+    "betweenTurns": false
+  },
+  "participants": [
+    {
+      "id": "00000000-0000-4000-8000-000200000001",
+      "displayName": "Character One",
+      "kind": "pc"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000002",
+      "displayName": "Character Two",
+      "kind": "pc"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000003",
+      "displayName": "Character Three",
+      "kind": "temp_pc"
+    }
+  ],
+  "creatures": [
+    {
+      "publicId": "c_Qx7Lm2Vt9KpA",
+      "label": "Raider 1",
+      "allegiance": "enemy",
+      "confirmedDamage": 22,
+      "defeated": true,
+      "targetable": false
+    },
+    {
+      "publicId": "c_Hn4Zr8Wb1EsD",
+      "label": "Raider 2",
+      "allegiance": "enemy",
+      "confirmedDamage": 27,
+      "defeated": true,
+      "targetable": false
+    },
+    {
+      "publicId": "c_Tj6Yc3Ud5GfM",
+      "label": "Raider 3",
+      "allegiance": "enemy",
+      "confirmedDamage": 0,
+      "defeated": true,
+      "targetable": false
+    },
+    {
+      "publicId": "c_Bk9Pe2Xa7RvL",
+      "label": "Hound",
+      "allegiance": "ally",
+      "confirmedDamage": 0,
+      "defeated": false,
+      "targetable": false
+    },
+    {
+      "publicId": "c_Wd5Nf8Sg3HqJ",
+      "label": "Caster 1",
+      "allegiance": "enemy",
+      "confirmedDamage": 27,
+      "defeated": false,
+      "targetable": false
+    },
+    {
+      "publicId": "c_Zm1Ct6Ly4OuK",
+      "label": "Shape 1",
+      "allegiance": "enemy",
+      "confirmedDamage": 0,
+      "defeated": false,
+      "targetable": false
+    }
+  ],
+  "features": {
+    "collaborationUnlocked": true,
+    "suggestionsEnabled": true,
+    "recapEnabled": true,
+    "playerTimer": "elapsed"
+  },
+  "recap": {
+    "title": "YOU WON!!!!! …again…",
+    "rounds": 3,
+    "durationSeconds": 520,
+    "totalPartyDamage": 76,
+    "mostDamage": {
+      "participantIds": [
+        "00000000-0000-4000-8000-000200000002",
+        "00000000-0000-4000-8000-000200000003"
+      ],
+      "amount": 27
+    },
+    "largestHit": {
+      "participantIds": [
+        "00000000-0000-4000-8000-000200000002",
+        "00000000-0000-4000-8000-000200000003"
+      ],
+      "amount": 27
+    },
+    "nameChanges": 2,
+    "enemiesDefeated": 3,
+    "mark": {
+      "participantId": "00000000-0000-4000-8000-000200000002",
+      "creaturePublicId": "c_Qx7Lm2Vt9KpA"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "audience": "public",
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "version": 3,
+  "status": "lobby",
+  "name": "Fixture Skirmish",
+  "round": 0,
+  "orderMode": "hidden",
+  "order": [],
+  "turn": null,
+  "participants": [
+    {
+      "id": "00000000-0000-4000-8000-000200000001",
+      "displayName": "Character One",
+      "kind": "pc"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000002",
+      "displayName": "Character Two",
+      "kind": "pc"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000003",
+      "displayName": "Character Three",
+      "kind": "temp_pc"
+    }
+  ],
+  "creatures": [],
+  "features": {
+    "collaborationUnlocked": false,
+    "suggestionsEnabled": true,
+    "recapEnabled": true,
+    "playerTimer": "elapsed"
+  },
+  "recap": null
+}

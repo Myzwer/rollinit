@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "name": "Placeholder Hound",
+  "source": {
+    "kind": "homebrew",
+    "label": "Synthetic fixture"
+  },
+  "size": "Medium",
+  "creatureType": "Beast",
+  "hp": {
+    "average": 18,
+    "formula": "4d8"
+  },
+  "ac": {
+    "value": 13
+  },
+  "speeds": {
+    "walk": 40
+  },
+  "abilityScores": {
+    "str": 13,
+    "dex": 15,
+    "con": 11,
+    "int": 3,
+    "wis": 12,
+    "cha": 6
+  },
+  "defenses": {
+    "resistances": {
+      "status": "none"
+    },
+    "immunities": {
+      "status": "none"
+    },
+    "vulnerabilities": {
+      "status": "none"
+    }
+  },
+  "abilities": [
+    {
+      "id": "bite",
+      "name": "Bite",
+      "actionType": "action",
+      "summary": "Melee attack +4, reach 5 ft. 1d6+2 piercing.",
+      "mechanics": {
+        "attackBonus": 4,
+        "range": "5 ft.",
+        "damage": [
+          {
+            "expression": "1d6+2",
+            "type": "piercing"
+          }
+        ]
+      },
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "single_target"
+      ],
+      "views": [
+        "offense"
+      ],
+      "priority": "core"
+    },
+    {
+      "id": "lorem_howl",
+      "name": "Lorem Howl",
+      "actionType": "bonus_action",
+      "summary": "Once per encounter. Allies within 30 ft. lorem ipsum.",
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "support_recovery"
+      ],
+      "views": [
+        "offense"
+      ],
+      "priority": "situational",
+      "cost": {
+        "resourceId": "howl_use",
+        "amount": 1
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "howl_use",
+      "name": "Lorem Howl",
+      "kind": "limited_use",
+      "max": 1,
+      "refresh": "never"
+    }
+  ],
+  "triggers": [],
+  "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+}

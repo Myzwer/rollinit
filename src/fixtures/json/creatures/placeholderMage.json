@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "name": "Placeholder Mage",
+  "source": {
+    "kind": "homebrew",
+    "label": "Synthetic fixture"
+  },
+  "size": "Medium",
+  "creatureType": "Humanoid",
+  "challengeRating": "3",
+  "hp": {
+    "average": 40,
+    "formula": "9d8"
+  },
+  "ac": {
+    "value": 12
+  },
+  "speeds": {
+    "walk": 30
+  },
+  "abilityScores": {
+    "str": 9,
+    "dex": 14,
+    "con": 14,
+    "int": 17,
+    "wis": 12,
+    "cha": 11
+  },
+  "saves": {
+    "con": 5,
+    "int": 6
+  },
+  "initiativeBonus": 2,
+  "defenses": {
+    "resistances": {
+      "status": "listed",
+      "types": [
+        "fire"
+      ]
+    },
+    "immunities": {
+      "status": "none"
+    },
+    "vulnerabilities": {
+      "status": "none"
+    }
+  },
+  "abilities": [
+    {
+      "id": "arc_bolt",
+      "name": "Arc Bolt",
+      "actionType": "action",
+      "summary": "Ranged spell attack +6, 120 ft. 3d8 lightning.",
+      "mechanics": {
+        "attackBonus": 6,
+        "range": "120 ft.",
+        "damage": [
+          {
+            "expression": "3d8",
+            "type": "lightning"
+          }
+        ]
+      },
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "single_target"
+      ],
+      "views": [
+        "offense"
+      ],
+      "priority": "core"
+    },
+    {
+      "id": "flame_burst",
+      "name": "Flame Burst",
+      "actionType": "action",
+      "summary": "20 ft. radius, DEX save DC 14. 6d6 fire, half on success. Uses 1 slot.",
+      "mechanics": {
+        "saveDc": 14,
+        "saveAbility": "dex",
+        "area": "20 ft. radius",
+        "damage": [
+          {
+            "expression": "6d6",
+            "type": "fire"
+          }
+        ]
+      },
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "clustered_area"
+      ],
+      "views": [
+        "offense"
+      ],
+      "priority": "core",
+      "cost": {
+        "resourceId": "spell_slots",
+        "amount": 1
+      },
+      "synergies": [
+        {
+          "text": "Lorem ipsum synergy: pairs well with Warding Veil to stay hard to interrupt.",
+          "relatedAbilityIds": [
+            "warding_veil"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warding_veil",
+      "name": "Warding Veil",
+      "actionType": "action",
+      "summary": "Concentration. Lorem ipsum protective effect until concentration ends.",
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "defense_survival"
+      ],
+      "views": [
+        "defense",
+        "offense"
+      ],
+      "priority": "situational",
+      "cost": {
+        "resourceId": "spell_slots",
+        "amount": 1
+      },
+      "concentration": true,
+      "ongoingReminder": {
+        "when": "creature_turn_start",
+        "text": "Lorem ipsum: repeat-save reminder while the veil persists."
+      }
+    },
+    {
+      "id": "counter_flicker",
+      "name": "Counter Flicker",
+      "actionType": "reaction",
+      "summary": "Reaction: lorem ipsum when hit by an attack. Manual: the app cannot see attack rolls.",
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "defense_survival"
+      ],
+      "views": [
+        "defense"
+      ],
+      "priority": "situational",
+      "manualAdjudication": {
+        "reason": "Triggers on an attack roll, which is not observable electronically."
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "spell_slots",
+      "name": "Spell slots (generic)",
+      "kind": "generic_counter",
+      "max": 3,
+      "initial": 3,
+      "refresh": "never"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "veil_lost_cue",
+      "event": {
+        "type": "concentration_ended",
+        "abilityId": "warding_veil"
+      },
+      "operation": {
+        "kind": "show_cue",
+        "priority": "contextual",
+        "text": "Lorem ipsum: the veil ends; remove its effect."
+      },
+      "sourceAbilityId": "warding_veil"
+    }
+  ],
+  "summary": "Ranged caster. Tracks concentration on Warding Veil; resistant to fire.",
+  "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+}

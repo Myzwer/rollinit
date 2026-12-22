@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "audience": "public",
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "version": 12,
+  "status": "active",
+  "name": "Fixture Skirmish",
+  "round": 1,
+  "orderMode": "progressive",
+  "order": [
+    {
+      "kind": "participant",
+      "entryId": "00000000-0000-4000-8000-000300000001",
+      "participantId": "00000000-0000-4000-8000-000200000001",
+      "initiative": 18
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000002",
+      "creaturePublicIds": [
+        "c_Wd5Nf8Sg3HqJ"
+      ],
+      "initiative": 16
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000003",
+      "creaturePublicIds": [
+        "c_Bk9Pe2Xa7RvL"
+      ],
+      "initiative": 14
+    },
+    {
+      "kind": "creatures",
+      "entryId": "00000000-0000-4000-8000-000300000004",
+      "creaturePublicIds": [
+        "c_Qx7Lm2Vt9KpA",
+        "c_Hn4Zr8Wb1EsD",
+        "c_Tj6Yc3Ud5GfM"
+      ],
+      "initiative": 12
+    }
+  ],
+  "turn": {
+    "occurrenceId": "00000000-0000-4000-8000-000900000004",
+    "round": 1,
+    "startedAt": "2026-12-22T20:01:35Z",
+    "pausedAt": null,
+    "accumulatedPauseMs": 0,
+    "endedAt": null,
+    "current": {
+      "kind": "creatures",
+      "creaturePublicIds": [
+        "c_Qx7Lm2Vt9KpA",
+        "c_Hn4Zr8Wb1EsD",
+        "c_Tj6Yc3Ud5GfM"
+      ]
+    },
+    "betweenTurns": false
+  },
+  "participants": [
+    {
+      "id": "00000000-0000-4000-8000-000200000001",
+      "displayName": "Character One",
+      "kind": "pc"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000002",
+      "displayName": "Character Two",
+      "kind": "pc"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000003",
+      "displayName": "Character Three",
+      "kind": "temp_pc"
+    }
+  ],
+  "creatures": [
+    {
+      "publicId": "c_Qx7Lm2Vt9KpA",
+      "label": "Raider 1",
+      "allegiance": "enemy",
+      "confirmedDamage": 15,
+      "defeated": false,
+      "targetable": true
+    },
+    {
+      "publicId": "c_Hn4Zr8Wb1EsD",
+      "label": "Raider 2",
+      "allegiance": "enemy",
+      "confirmedDamage": 0,
+      "defeated": false,
+      "targetable": true
+    },
+    {
+      "publicId": "c_Tj6Yc3Ud5GfM",
+      "label": "Raider 3",
+      "allegiance": "enemy",
+      "confirmedDamage": 0,
+      "defeated": false,
+      "targetable": true
+    },
+    {
+      "publicId": "c_Bk9Pe2Xa7RvL",
+      "label": "Hound",
+      "allegiance": "ally",
+      "confirmedDamage": 0,
+      "defeated": false,
+      "targetable": true
+    },
+    {
+      "publicId": "c_Wd5Nf8Sg3HqJ",
+      "label": "Caster 1",
+      "allegiance": "enemy",
+      "confirmedDamage": 0,
+      "defeated": false,
+      "targetable": true
+    }
+  ],
+  "features": {
+    "collaborationUnlocked": false,
+    "suggestionsEnabled": true,
+    "recapEnabled": true,
+    "playerTimer": "elapsed"
+  },
+  "recap": null
+}

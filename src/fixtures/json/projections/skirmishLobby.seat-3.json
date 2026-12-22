@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "audience": "seat",
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "participantId": "00000000-0000-4000-8000-000200000003",
+  "version": 3,
+  "initiative": {
+    "submitted": true,
+    "value": 6
+  },
+  "isActive": false,
+  "isOnDeck": false,
+  "canEndTurn": false,
+  "submissions": []
+}

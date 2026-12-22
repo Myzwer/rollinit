@@ -1,0 +1,1460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "published",
+            "homebrew",
+            "text_excerpt",
+            "other"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "size": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "creatureType": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "challengeRating": {
+      "type": "string",
+      "maxLength": 8
+    },
+    "hp": {
+      "type": "object",
+      "properties": {
+        "average": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "formula": {
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "average"
+      ],
+      "additionalProperties": false
+    },
+    "ac": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "speeds": {
+      "type": "object",
+      "properties": {
+        "walk": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fly": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "swim": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "climb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "burrow": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "additionalProperties": false
+    },
+    "abilityScores": {
+      "type": "object",
+      "properties": {
+        "str": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "dex": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "con": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "int": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "wis": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "cha": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha"
+      ],
+      "additionalProperties": false
+    },
+    "saves": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": -10,
+        "maximum": 40
+      }
+    },
+    "initiativeBonus": {
+      "type": "integer",
+      "minimum": -10,
+      "maximum": 40
+    },
+    "skills": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "bonus": {
+            "type": "integer",
+            "minimum": -10,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "name",
+          "bonus"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "senses": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "languages": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "defenses": {
+      "type": "object",
+      "properties": {
+        "resistances": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "listed"
+                },
+                "types": {
+                  "minItems": 1,
+                  "maxItems": 13,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "acid",
+                      "bludgeoning",
+                      "cold",
+                      "fire",
+                      "force",
+                      "lightning",
+                      "necrotic",
+                      "piercing",
+                      "poison",
+                      "psychic",
+                      "radiant",
+                      "slashing",
+                      "thunder"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "types"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "none"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "immunities": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "listed"
+                },
+                "types": {
+                  "minItems": 1,
+                  "maxItems": 13,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "acid",
+                      "bludgeoning",
+                      "cold",
+                      "fire",
+                      "force",
+                      "lightning",
+                      "necrotic",
+                      "piercing",
+                      "poison",
+                      "psychic",
+                      "radiant",
+                      "slashing",
+                      "thunder"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "types"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "none"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "vulnerabilities": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "listed"
+                },
+                "types": {
+                  "minItems": 1,
+                  "maxItems": 13,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "acid",
+                      "bludgeoning",
+                      "cold",
+                      "fire",
+                      "force",
+                      "lightning",
+                      "necrotic",
+                      "piercing",
+                      "poison",
+                      "psychic",
+                      "radiant",
+                      "slashing",
+                      "thunder"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "types"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "none"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "unknown"
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "conditionImmunities": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "conditional": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "resistance",
+                  "immunity",
+                  "vulnerability",
+                  "other"
+                ]
+              },
+              "damageTypes": {
+                "minItems": 1,
+                "maxItems": 13,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "acid",
+                    "bludgeoning",
+                    "cold",
+                    "fire",
+                    "force",
+                    "lightning",
+                    "necrotic",
+                    "piercing",
+                    "poison",
+                    "psychic",
+                    "radiant",
+                    "slashing",
+                    "thunder"
+                  ]
+                }
+              },
+              "approval": {
+                "type": "string",
+                "const": "dm_required"
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "effect",
+              "approval"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "resistances",
+        "immunities",
+        "vulnerabilities"
+      ],
+      "additionalProperties": false
+    },
+    "abilities": {
+      "maxItems": 60,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "actionType": {
+            "type": "string",
+            "enum": [
+              "action",
+              "bonus_action",
+              "reaction",
+              "passive",
+              "legendary",
+              "villain",
+              "lair",
+              "reference",
+              "other"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "mechanics": {
+            "type": "object",
+            "properties": {
+              "attackBonus": {
+                "type": "integer",
+                "minimum": -10,
+                "maximum": 40
+              },
+              "saveDc": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "saveAbility": {
+                "type": "string",
+                "enum": [
+                  "str",
+                  "dex",
+                  "con",
+                  "int",
+                  "wis",
+                  "cha"
+                ]
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "area": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "damage": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "expression": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "acid",
+                        "bludgeoning",
+                        "cold",
+                        "fire",
+                        "force",
+                        "lightning",
+                        "necrotic",
+                        "piercing",
+                        "poison",
+                        "psychic",
+                        "radiant",
+                        "slashing",
+                        "thunder"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "expression"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "effects": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "fullText": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "tags": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "single_target",
+                "clustered_area",
+                "battlefield_control",
+                "escape_reposition",
+                "defense_survival",
+                "support_recovery",
+                "utility_reference"
+              ]
+            }
+          },
+          "views": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "offense",
+                "defense"
+              ]
+            }
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "core",
+              "situational",
+              "reference_only"
+            ]
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "resourceId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              }
+            },
+            "required": [
+              "resourceId",
+              "amount"
+            ],
+            "additionalProperties": false
+          },
+          "concentration": {
+            "type": "boolean"
+          },
+          "ongoingReminder": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "type": "string",
+                "enum": [
+                  "creature_turn_start",
+                  "creature_turn_end",
+                  "round_start"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            },
+            "required": [
+              "when",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "synergies": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "relatedAbilityIds": {
+                  "maxItems": 6,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                  }
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "manualAdjudication": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "actionType",
+          "summary",
+          "fullText",
+          "tags",
+          "views",
+          "priority"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resources": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "legendary_actions"
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "refresh": {
+                "type": "string",
+                "const": "start_of_own_turn"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "max",
+              "refresh"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "legendary_resistance"
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "refresh": {
+                "type": "string",
+                "enum": [
+                  "never",
+                  "manual"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "max",
+              "refresh"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "recharge"
+              },
+              "threshold": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 6
+              },
+              "startsReady": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "threshold",
+              "startsReady"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "limited_use"
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "refresh": {
+                "type": "string",
+                "enum": [
+                  "never",
+                  "start_of_own_turn",
+                  "start_of_round",
+                  "manual"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "max",
+              "refresh"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "at_will"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "generic_counter"
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999
+              },
+              "initial": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "refresh": {
+                "type": "string",
+                "enum": [
+                  "never",
+                  "start_of_own_turn",
+                  "start_of_round",
+                  "manual"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "max",
+              "initial",
+              "refresh"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "type": "string",
+                "const": "villain_actions"
+              },
+              "actionAbilityIds": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                }
+              },
+              "perRoundLimit": {
+                "type": "number",
+                "const": 1
+              },
+              "recommendedOrder": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "actionAbilityIds",
+              "perRoundLimit"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "triggers": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "event": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "encounter_start"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "round_start"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "creature_turn_start"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "creature_turn_end"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "opposing_turn_end"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "damage_received"
+                  },
+                  "damageType": {
+                    "type": "string",
+                    "enum": [
+                      "acid",
+                      "bludgeoning",
+                      "cold",
+                      "fire",
+                      "force",
+                      "lightning",
+                      "necrotic",
+                      "piercing",
+                      "poison",
+                      "psychic",
+                      "radiant",
+                      "slashing",
+                      "thunder"
+                    ]
+                  },
+                  "minimumEffective": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "health_threshold"
+                  },
+                  "threshold": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "bloodied"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "percent"
+                          },
+                          "value": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "threshold"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "zero_hp"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "ability_used"
+                  },
+                  "abilityId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                  }
+                },
+                "required": [
+                  "type",
+                  "abilityId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "concentration_ended"
+                  },
+                  "abilityId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "initiative_count"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": -10,
+                    "maximum": 60
+                  }
+                },
+                "required": [
+                  "type",
+                  "count"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "operation": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "show_cue"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "passive",
+                      "contextual",
+                      "prompt"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  }
+                },
+                "required": [
+                  "kind",
+                  "priority",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "prompt_recharge"
+                  },
+                  "resourceId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "resourceId"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "refresh_resource"
+                  },
+                  "resourceId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+                  },
+                  "amount": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "const": "all"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 99
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "resourceId",
+                  "amount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "prompt_adjudication"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "options": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "sourceAbilityId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "operation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "dmNote": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "referenceText": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "flags": {
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "unsupported_mechanic",
+              "uncertain_extraction",
+              "manual_reference"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "abilityId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,62}[a-z0-9]$"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "name",
+    "source",
+    "hp",
+    "ac",
+    "speeds",
+    "abilityScores",
+    "defenses",
+    "abilities",
+    "resources",
+    "triggers"
+  ],
+  "additionalProperties": false
+}

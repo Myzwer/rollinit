@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "name": "Placeholder Shade",
+  "source": {
+    "kind": "homebrew",
+    "label": "Synthetic fixture"
+  },
+  "size": "Medium",
+  "creatureType": "Undead",
+  "challengeRating": "4",
+  "hp": {
+    "average": 45,
+    "formula": "10d8"
+  },
+  "ac": {
+    "value": 15
+  },
+  "speeds": {
+    "walk": 0,
+    "fly": 40
+  },
+  "abilityScores": {
+    "str": 6,
+    "dex": 16,
+    "con": 12,
+    "int": 12,
+    "wis": 12,
+    "cha": 14
+  },
+  "defenses": {
+    "resistances": {
+      "status": "listed",
+      "types": [
+        "necrotic"
+      ]
+    },
+    "immunities": {
+      "status": "listed",
+      "types": [
+        "poison"
+      ]
+    },
+    "vulnerabilities": {
+      "status": "none"
+    },
+    "conditional": [
+      {
+        "id": "shadow_ward",
+        "text": "Lorem ipsum: while in dim light or darkness, the shade has resistance to radiant damage.",
+        "effect": "resistance",
+        "damageTypes": [
+          "radiant"
+        ],
+        "approval": "dm_required"
+      }
+    ]
+  },
+  "abilities": [
+    {
+      "id": "chill_touch",
+      "name": "Chill Touch",
+      "actionType": "action",
+      "summary": "Melee attack +5, reach 5 ft. 2d6+3 necrotic.",
+      "mechanics": {
+        "attackBonus": 5,
+        "range": "5 ft.",
+        "damage": [
+          {
+            "expression": "2d6+3",
+            "type": "necrotic"
+          }
+        ]
+      },
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "single_target"
+      ],
+      "views": [
+        "offense"
+      ],
+      "priority": "core"
+    },
+    {
+      "id": "shadow_ward_trait",
+      "name": "Shadow Ward",
+      "actionType": "passive",
+      "summary": "Conditional radiant resistance (light level). DM adjudicates.",
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "defense_survival"
+      ],
+      "views": [
+        "defense"
+      ],
+      "priority": "core",
+      "manualAdjudication": {
+        "reason": "Depends on light level at the table; not observable electronically."
+      }
+    }
+  ],
+  "resources": [],
+  "triggers": [
+    {
+      "id": "radiant_flare_cue",
+      "event": {
+        "type": "damage_received",
+        "damageType": "radiant",
+        "minimumEffective": 1
+      },
+      "operation": {
+        "kind": "show_cue",
+        "priority": "contextual",
+        "text": "Lorem ipsum: radiant damage disrupts the shade; consider its reaction."
+      },
+      "sourceAbilityId": "shadow_ward_trait"
+    },
+    {
+      "id": "bloodied_cue",
+      "event": {
+        "type": "health_threshold",
+        "threshold": {
+          "kind": "bloodied"
+        }
+      },
+      "operation": {
+        "kind": "show_cue",
+        "priority": "contextual",
+        "text": "Lorem ipsum: bloodied behaviour change."
+      }
+    }
+  ],
+  "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+  "flags": [
+    {
+      "code": "manual_reference",
+      "message": "Shadow Ward depends on light level; always DM-adjudicated.",
+      "abilityId": "shadow_ward_trait"
+    }
+  ]
+}

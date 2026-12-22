@@ -1,0 +1,971 @@
+{
+  "schemaVersion": 1,
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "name": "Fixture Skirmish",
+  "status": "active",
+  "features": {
+    "collaboration": true,
+    "collaborationUnlockRound": 2,
+    "suggestions": true,
+    "recap": true,
+    "makeYourMark": true,
+    "playerTimer": "elapsed",
+    "streamDeck": false
+  },
+  "round": 2,
+  "turn": {
+    "occurrenceId": "00000000-0000-4000-8000-000900000009",
+    "seq": 9,
+    "slotId": "00000000-0000-4000-8000-000300000001",
+    "round": 2,
+    "startedAt": "2026-12-22T20:04:20Z",
+    "pausedAt": null,
+    "accumulatedPauseMs": 0,
+    "endedAt": null
+  },
+  "interlude": null,
+  "nextTurnSeq": 10,
+  "participants": [
+    {
+      "id": "00000000-0000-4000-8000-000200000001",
+      "kind": "pc",
+      "displayName": "Character One",
+      "partyCharacterId": "00000000-0000-4000-8000-000b00000001"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000002",
+      "kind": "pc",
+      "displayName": "Character Two",
+      "partyCharacterId": "00000000-0000-4000-8000-000b00000002"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000200000003",
+      "kind": "temp_pc",
+      "displayName": "Character Three"
+    }
+  ],
+  "slots": [
+    {
+      "id": "00000000-0000-4000-8000-000300000001",
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000001",
+      "creatureIds": [],
+      "initiative": 18,
+      "initiativeSource": "player",
+      "tiebreak": 0,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000002",
+      "kind": "creatures",
+      "creatureIds": [
+        "00000000-0000-4000-8000-000400000005"
+      ],
+      "initiative": 16,
+      "initiativeSource": "prepared",
+      "tiebreak": 1,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000003",
+      "kind": "creatures",
+      "creatureIds": [
+        "00000000-0000-4000-8000-000400000004"
+      ],
+      "initiative": 14,
+      "initiativeSource": "prepared",
+      "tiebreak": 2,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000004",
+      "kind": "creatures",
+      "creatureIds": [
+        "00000000-0000-4000-8000-000400000001",
+        "00000000-0000-4000-8000-000400000002",
+        "00000000-0000-4000-8000-000400000003"
+      ],
+      "initiative": 12,
+      "initiativeSource": "prepared",
+      "tiebreak": 3,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000005",
+      "kind": "creatures",
+      "creatureIds": [
+        "00000000-0000-4000-8000-000400000006"
+      ],
+      "initiative": 11,
+      "initiativeSource": "prepared",
+      "tiebreak": 4,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000006",
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000002",
+      "creatureIds": [],
+      "initiative": 10,
+      "initiativeSource": "player",
+      "tiebreak": 5,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000007",
+      "kind": "creatures",
+      "creatureIds": [
+        "00000000-0000-4000-8000-000400000007"
+      ],
+      "initiative": 8,
+      "initiativeSource": "prepared",
+      "tiebreak": 6,
+      "revealed": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000300000008",
+      "kind": "participant",
+      "participantId": "00000000-0000-4000-8000-000200000003",
+      "creatureIds": [],
+      "initiative": 6,
+      "initiativeSource": "player",
+      "tiebreak": 7,
+      "revealed": true
+    }
+  ],
+  "creatures": [
+    {
+      "id": "00000000-0000-4000-8000-000400000001",
+      "publicId": "c_Qx7Lm2Vt9KpA",
+      "dmLabel": "Placeholder Raider A",
+      "publicLabel": "Raider 1",
+      "definitionKey": "00000000-0000-4000-8000-000500000001",
+      "allegiance": "enemy",
+      "visibility": "visible",
+      "slotId": "00000000-0000-4000-8000-000300000004",
+      "hp": {
+        "current": 7,
+        "max": 22,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {},
+      "abilityUses": [],
+      "concentration": null,
+      "ongoing": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000400000002",
+      "publicId": "c_Hn4Zr8Wb1EsD",
+      "dmLabel": "Placeholder Raider B",
+      "publicLabel": "Raider 2",
+      "definitionKey": "00000000-0000-4000-8000-000500000001",
+      "allegiance": "enemy",
+      "visibility": "visible",
+      "slotId": "00000000-0000-4000-8000-000300000004",
+      "hp": {
+        "current": 22,
+        "max": 22,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {},
+      "abilityUses": [],
+      "concentration": null,
+      "ongoing": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000400000003",
+      "publicId": "c_Tj6Yc3Ud5GfM",
+      "dmLabel": "Placeholder Raider C",
+      "publicLabel": "Raider 3",
+      "definitionKey": "00000000-0000-4000-8000-000500000001",
+      "allegiance": "enemy",
+      "visibility": "visible",
+      "slotId": "00000000-0000-4000-8000-000300000004",
+      "hp": {
+        "current": 22,
+        "max": 22,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {},
+      "abilityUses": [],
+      "concentration": null,
+      "ongoing": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000400000004",
+      "publicId": "c_Bk9Pe2Xa7RvL",
+      "dmLabel": "Placeholder Hound",
+      "publicLabel": "Hound",
+      "definitionKey": "00000000-0000-4000-8000-000500000002",
+      "allegiance": "ally",
+      "visibility": "visible",
+      "slotId": "00000000-0000-4000-8000-000300000003",
+      "hp": {
+        "current": 18,
+        "max": 18,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {
+        "howl_use": {
+          "kind": "counter",
+          "current": 1,
+          "max": 1
+        }
+      },
+      "abilityUses": [],
+      "concentration": null,
+      "ongoing": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000400000005",
+      "publicId": "c_Wd5Nf8Sg3HqJ",
+      "dmLabel": "Placeholder Mage",
+      "publicLabel": "Caster 1",
+      "definitionKey": "00000000-0000-4000-8000-000500000003",
+      "allegiance": "enemy",
+      "visibility": "visible",
+      "slotId": "00000000-0000-4000-8000-000300000002",
+      "hp": {
+        "current": 13,
+        "max": 40,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {
+        "spell_slots": {
+          "kind": "counter",
+          "current": 2,
+          "max": 3
+        }
+      },
+      "abilityUses": [
+        {
+          "abilityId": "warding_veil",
+          "round": 1,
+          "turnOccurrenceId": "00000000-0000-4000-8000-000900000002",
+          "at": "2026-12-22T20:00:50Z"
+        }
+      ],
+      "concentration": {
+        "abilityId": "warding_veil",
+        "label": "Warding Veil",
+        "startedRound": 1,
+        "startedOccurrenceId": "00000000-0000-4000-8000-000900000002"
+      },
+      "ongoing": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000400000006",
+      "publicId": "c_Zm1Ct6Ly4OuK",
+      "dmLabel": "Placeholder Shade",
+      "publicLabel": "Shape 1",
+      "definitionKey": "00000000-0000-4000-8000-000500000004",
+      "allegiance": "enemy",
+      "visibility": "hidden",
+      "slotId": "00000000-0000-4000-8000-000300000005",
+      "hp": {
+        "current": 45,
+        "max": 45,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {},
+      "abilityUses": [],
+      "concentration": null,
+      "ongoing": [],
+      "note": "Lorem ipsum note."
+    },
+    {
+      "id": "00000000-0000-4000-8000-000400000007",
+      "publicId": "c_Ra3Vh7Ib9TwE",
+      "dmLabel": "Placeholder Raider D (reinforcement)",
+      "publicLabel": "Raider 4",
+      "definitionKey": "00000000-0000-4000-8000-000500000001",
+      "allegiance": "enemy",
+      "visibility": "hidden",
+      "slotId": "00000000-0000-4000-8000-000300000007",
+      "hp": {
+        "current": 22,
+        "max": 22,
+        "temp": 0
+      },
+      "defeat": "none",
+      "resources": {},
+      "abilityUses": [],
+      "concentration": null,
+      "ongoing": []
+    }
+  ],
+  "definitions": {
+    "00000000-0000-4000-8000-000500000001": {
+      "schemaVersion": 1,
+      "name": "Placeholder Raider",
+      "source": {
+        "kind": "homebrew",
+        "label": "Synthetic fixture"
+      },
+      "size": "Medium",
+      "creatureType": "Humanoid",
+      "challengeRating": "1/2",
+      "hp": {
+        "average": 22,
+        "formula": "4d8 + 4"
+      },
+      "ac": {
+        "value": 14,
+        "note": "placeholder armor"
+      },
+      "speeds": {
+        "walk": 30
+      },
+      "abilityScores": {
+        "str": 14,
+        "dex": 12,
+        "con": 12,
+        "int": 8,
+        "wis": 10,
+        "cha": 8
+      },
+      "initiativeBonus": 1,
+      "defenses": {
+        "resistances": {
+          "status": "none"
+        },
+        "immunities": {
+          "status": "none"
+        },
+        "vulnerabilities": {
+          "status": "none"
+        }
+      },
+      "abilities": [
+        {
+          "id": "blade_strike",
+          "name": "Blade Strike",
+          "actionType": "action",
+          "summary": "Melee attack +4, reach 5 ft., one target. 1d8+2 slashing.",
+          "mechanics": {
+            "attackBonus": 4,
+            "range": "5 ft.",
+            "damage": [
+              {
+                "expression": "1d8+2",
+                "type": "slashing"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "single_target"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "lorem_footwork",
+          "name": "Lorem Footwork",
+          "actionType": "passive",
+          "summary": "Reference only: lorem ipsum movement note.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "utility_reference"
+          ],
+          "views": [],
+          "priority": "reference_only"
+        }
+      ],
+      "resources": [],
+      "triggers": [],
+      "summary": "Simple melee skirmisher. One attack per turn.",
+      "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+    },
+    "00000000-0000-4000-8000-000500000002": {
+      "schemaVersion": 1,
+      "name": "Placeholder Hound",
+      "source": {
+        "kind": "homebrew",
+        "label": "Synthetic fixture"
+      },
+      "size": "Medium",
+      "creatureType": "Beast",
+      "hp": {
+        "average": 18,
+        "formula": "4d8"
+      },
+      "ac": {
+        "value": 13
+      },
+      "speeds": {
+        "walk": 40
+      },
+      "abilityScores": {
+        "str": 13,
+        "dex": 15,
+        "con": 11,
+        "int": 3,
+        "wis": 12,
+        "cha": 6
+      },
+      "defenses": {
+        "resistances": {
+          "status": "none"
+        },
+        "immunities": {
+          "status": "none"
+        },
+        "vulnerabilities": {
+          "status": "none"
+        }
+      },
+      "abilities": [
+        {
+          "id": "bite",
+          "name": "Bite",
+          "actionType": "action",
+          "summary": "Melee attack +4, reach 5 ft. 1d6+2 piercing.",
+          "mechanics": {
+            "attackBonus": 4,
+            "range": "5 ft.",
+            "damage": [
+              {
+                "expression": "1d6+2",
+                "type": "piercing"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "single_target"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "lorem_howl",
+          "name": "Lorem Howl",
+          "actionType": "bonus_action",
+          "summary": "Once per encounter. Allies within 30 ft. lorem ipsum.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "support_recovery"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "situational",
+          "cost": {
+            "resourceId": "howl_use",
+            "amount": 1
+          }
+        }
+      ],
+      "resources": [
+        {
+          "id": "howl_use",
+          "name": "Lorem Howl",
+          "kind": "limited_use",
+          "max": 1,
+          "refresh": "never"
+        }
+      ],
+      "triggers": [],
+      "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+    },
+    "00000000-0000-4000-8000-000500000003": {
+      "schemaVersion": 1,
+      "name": "Placeholder Mage",
+      "source": {
+        "kind": "homebrew",
+        "label": "Synthetic fixture"
+      },
+      "size": "Medium",
+      "creatureType": "Humanoid",
+      "challengeRating": "3",
+      "hp": {
+        "average": 40,
+        "formula": "9d8"
+      },
+      "ac": {
+        "value": 12
+      },
+      "speeds": {
+        "walk": 30
+      },
+      "abilityScores": {
+        "str": 9,
+        "dex": 14,
+        "con": 14,
+        "int": 17,
+        "wis": 12,
+        "cha": 11
+      },
+      "saves": {
+        "con": 5,
+        "int": 6
+      },
+      "initiativeBonus": 2,
+      "defenses": {
+        "resistances": {
+          "status": "listed",
+          "types": [
+            "fire"
+          ]
+        },
+        "immunities": {
+          "status": "none"
+        },
+        "vulnerabilities": {
+          "status": "none"
+        }
+      },
+      "abilities": [
+        {
+          "id": "arc_bolt",
+          "name": "Arc Bolt",
+          "actionType": "action",
+          "summary": "Ranged spell attack +6, 120 ft. 3d8 lightning.",
+          "mechanics": {
+            "attackBonus": 6,
+            "range": "120 ft.",
+            "damage": [
+              {
+                "expression": "3d8",
+                "type": "lightning"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "single_target"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "flame_burst",
+          "name": "Flame Burst",
+          "actionType": "action",
+          "summary": "20 ft. radius, DEX save DC 14. 6d6 fire, half on success. Uses 1 slot.",
+          "mechanics": {
+            "saveDc": 14,
+            "saveAbility": "dex",
+            "area": "20 ft. radius",
+            "damage": [
+              {
+                "expression": "6d6",
+                "type": "fire"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "clustered_area"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core",
+          "cost": {
+            "resourceId": "spell_slots",
+            "amount": 1
+          },
+          "synergies": [
+            {
+              "text": "Lorem ipsum synergy: pairs well with Warding Veil to stay hard to interrupt.",
+              "relatedAbilityIds": [
+                "warding_veil"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "warding_veil",
+          "name": "Warding Veil",
+          "actionType": "action",
+          "summary": "Concentration. Lorem ipsum protective effect until concentration ends.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "defense_survival"
+          ],
+          "views": [
+            "defense",
+            "offense"
+          ],
+          "priority": "situational",
+          "cost": {
+            "resourceId": "spell_slots",
+            "amount": 1
+          },
+          "concentration": true,
+          "ongoingReminder": {
+            "when": "creature_turn_start",
+            "text": "Lorem ipsum: repeat-save reminder while the veil persists."
+          }
+        },
+        {
+          "id": "counter_flicker",
+          "name": "Counter Flicker",
+          "actionType": "reaction",
+          "summary": "Reaction: lorem ipsum when hit by an attack. Manual: the app cannot see attack rolls.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "defense_survival"
+          ],
+          "views": [
+            "defense"
+          ],
+          "priority": "situational",
+          "manualAdjudication": {
+            "reason": "Triggers on an attack roll, which is not observable electronically."
+          }
+        }
+      ],
+      "resources": [
+        {
+          "id": "spell_slots",
+          "name": "Spell slots (generic)",
+          "kind": "generic_counter",
+          "max": 3,
+          "initial": 3,
+          "refresh": "never"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "veil_lost_cue",
+          "event": {
+            "type": "concentration_ended",
+            "abilityId": "warding_veil"
+          },
+          "operation": {
+            "kind": "show_cue",
+            "priority": "contextual",
+            "text": "Lorem ipsum: the veil ends; remove its effect."
+          },
+          "sourceAbilityId": "warding_veil"
+        }
+      ],
+      "summary": "Ranged caster. Tracks concentration on Warding Veil; resistant to fire.",
+      "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+    },
+    "00000000-0000-4000-8000-000500000004": {
+      "schemaVersion": 1,
+      "name": "Placeholder Shade",
+      "source": {
+        "kind": "homebrew",
+        "label": "Synthetic fixture"
+      },
+      "size": "Medium",
+      "creatureType": "Undead",
+      "challengeRating": "4",
+      "hp": {
+        "average": 45,
+        "formula": "10d8"
+      },
+      "ac": {
+        "value": 15
+      },
+      "speeds": {
+        "walk": 0,
+        "fly": 40
+      },
+      "abilityScores": {
+        "str": 6,
+        "dex": 16,
+        "con": 12,
+        "int": 12,
+        "wis": 12,
+        "cha": 14
+      },
+      "defenses": {
+        "resistances": {
+          "status": "listed",
+          "types": [
+            "necrotic"
+          ]
+        },
+        "immunities": {
+          "status": "listed",
+          "types": [
+            "poison"
+          ]
+        },
+        "vulnerabilities": {
+          "status": "none"
+        },
+        "conditional": [
+          {
+            "id": "shadow_ward",
+            "text": "Lorem ipsum: while in dim light or darkness, the shade has resistance to radiant damage.",
+            "effect": "resistance",
+            "damageTypes": [
+              "radiant"
+            ],
+            "approval": "dm_required"
+          }
+        ]
+      },
+      "abilities": [
+        {
+          "id": "chill_touch",
+          "name": "Chill Touch",
+          "actionType": "action",
+          "summary": "Melee attack +5, reach 5 ft. 2d6+3 necrotic.",
+          "mechanics": {
+            "attackBonus": 5,
+            "range": "5 ft.",
+            "damage": [
+              {
+                "expression": "2d6+3",
+                "type": "necrotic"
+              }
+            ]
+          },
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "single_target"
+          ],
+          "views": [
+            "offense"
+          ],
+          "priority": "core"
+        },
+        {
+          "id": "shadow_ward_trait",
+          "name": "Shadow Ward",
+          "actionType": "passive",
+          "summary": "Conditional radiant resistance (light level). DM adjudicates.",
+          "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+          "tags": [
+            "defense_survival"
+          ],
+          "views": [
+            "defense"
+          ],
+          "priority": "core",
+          "manualAdjudication": {
+            "reason": "Depends on light level at the table; not observable electronically."
+          }
+        }
+      ],
+      "resources": [],
+      "triggers": [
+        {
+          "id": "radiant_flare_cue",
+          "event": {
+            "type": "damage_received",
+            "damageType": "radiant",
+            "minimumEffective": 1
+          },
+          "operation": {
+            "kind": "show_cue",
+            "priority": "contextual",
+            "text": "Lorem ipsum: radiant damage disrupts the shade; consider its reaction."
+          },
+          "sourceAbilityId": "shadow_ward_trait"
+        },
+        {
+          "id": "bloodied_cue",
+          "event": {
+            "type": "health_threshold",
+            "threshold": {
+              "kind": "bloodied"
+            }
+          },
+          "operation": {
+            "kind": "show_cue",
+            "priority": "contextual",
+            "text": "Lorem ipsum: bloodied behaviour change."
+          }
+        }
+      ],
+      "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "flags": [
+        {
+          "code": "manual_reference",
+          "message": "Shadow Ward depends on light level; always DM-adjudicated.",
+          "abilityId": "shadow_ward_trait"
+        }
+      ]
+    }
+  },
+  "prompts": [
+    {
+      "id": "00000000-0000-4000-8000-000600000001",
+      "status": "resolved",
+      "priority": "modal",
+      "creatureId": "00000000-0000-4000-8000-000400000005",
+      "createdAt": "2026-12-22T20:02:10Z",
+      "round": 1,
+      "resolution": {
+        "outcome": "maintained",
+        "at": "2026-12-22T20:02:20Z"
+      },
+      "kind": "concentration_check",
+      "damageEntryId": "00000000-0000-4000-8000-000700000003",
+      "abilityId": "warding_veil",
+      "dc": 13,
+      "conSaveBonus": 5,
+      "neededRoll": 8
+    }
+  ],
+  "ledger": [
+    {
+      "id": "00000000-0000-4000-8000-000700000001",
+      "seq": 1,
+      "at": "2026-12-22T20:00:30Z",
+      "round": 1,
+      "turnOccurrenceId": "00000000-0000-4000-8000-000900000001",
+      "commandId": "00000000-0000-4000-8000-000800000001",
+      "kind": "damage",
+      "targetId": "00000000-0000-4000-8000-000400000001",
+      "source": {
+        "kind": "player",
+        "participantId": "00000000-0000-4000-8000-000200000001"
+      },
+      "original": [
+        {
+          "type": "slashing",
+          "amount": 9
+        }
+      ],
+      "status": "resolved",
+      "effective": {
+        "components": [
+          {
+            "type": "slashing",
+            "original": 9,
+            "effective": 9,
+            "modifier": "none"
+          }
+        ],
+        "total": 9
+      },
+      "applied": {
+        "hpBefore": 22,
+        "hpAfter": 13,
+        "tempBefore": 0,
+        "tempAfter": 0,
+        "overkill": 0
+      },
+      "resolution": {
+        "kind": "auto",
+        "by": "system",
+        "at": "2026-12-22T20:00:30Z"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000700000002",
+      "seq": 2,
+      "at": "2026-12-22T20:00:36Z",
+      "round": 1,
+      "turnOccurrenceId": "00000000-0000-4000-8000-000900000001",
+      "commandId": "00000000-0000-4000-8000-000800000002",
+      "kind": "damage",
+      "targetId": "00000000-0000-4000-8000-000400000001",
+      "source": {
+        "kind": "player",
+        "participantId": "00000000-0000-4000-8000-000200000001"
+      },
+      "original": [
+        {
+          "type": "slashing",
+          "amount": 6
+        }
+      ],
+      "status": "resolved",
+      "effective": {
+        "components": [
+          {
+            "type": "slashing",
+            "original": 6,
+            "effective": 6,
+            "modifier": "none"
+          }
+        ],
+        "total": 6
+      },
+      "applied": {
+        "hpBefore": 13,
+        "hpAfter": 7,
+        "tempBefore": 0,
+        "tempAfter": 0,
+        "overkill": 0
+      },
+      "resolution": {
+        "kind": "auto",
+        "by": "system",
+        "at": "2026-12-22T20:00:36Z"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000700000003",
+      "seq": 3,
+      "at": "2026-12-22T20:02:10Z",
+      "round": 1,
+      "turnOccurrenceId": "00000000-0000-4000-8000-000900000006",
+      "commandId": "00000000-0000-4000-8000-000800000003",
+      "kind": "damage",
+      "targetId": "00000000-0000-4000-8000-000400000005",
+      "source": {
+        "kind": "player",
+        "participantId": "00000000-0000-4000-8000-000200000002"
+      },
+      "original": [
+        {
+          "type": "piercing",
+          "amount": 15
+        },
+        {
+          "type": "radiant",
+          "amount": 12
+        }
+      ],
+      "status": "resolved",
+      "effective": {
+        "components": [
+          {
+            "type": "piercing",
+            "original": 15,
+            "effective": 15,
+            "modifier": "none"
+          },
+          {
+            "type": "radiant",
+            "original": 12,
+            "effective": 12,
+            "modifier": "none"
+          }
+        ],
+        "total": 27
+      },
+      "applied": {
+        "hpBefore": 40,
+        "hpAfter": 13,
+        "tempBefore": 0,
+        "tempAfter": 0,
+        "overkill": 0
+      },
+      "resolution": {
+        "kind": "auto",
+        "by": "system",
+        "at": "2026-12-22T20:02:10Z"
+      }
+    }
+  ],
+  "nextLedgerSeq": 4,
+  "award": null,
+  "createdAt": "2026-12-22T19:50:00Z",
+  "startedAt": "2026-12-22T20:00:00Z",
+  "completedAt": null
+}

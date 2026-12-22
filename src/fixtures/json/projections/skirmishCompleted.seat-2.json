@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "audience": "seat",
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "participantId": "00000000-0000-4000-8000-000200000002",
+  "version": 58,
+  "initiative": {
+    "submitted": true,
+    "value": 10
+  },
+  "isActive": false,
+  "isOnDeck": false,
+  "canEndTurn": false,
+  "submissions": [
+    {
+      "commandId": "00000000-0000-4000-8000-000800000003",
+      "targetPublicId": "c_Wd5Nf8Sg3HqJ",
+      "status": "confirmed",
+      "at": "2026-12-22T20:02:10Z"
+    }
+  ]
+}

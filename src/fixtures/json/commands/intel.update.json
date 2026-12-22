@@ -1,0 +1,15 @@
+{
+  "commandId": "00000000-0000-4000-8000-0000000c0001",
+  "encounterId": "00000000-0000-4000-8000-0000000e0001",
+  "command": {
+    "kind": "intel.update",
+    "creaturePublicId": "c_Qx7Lm2Vt9KpA",
+    "expectedRev": 0,
+    "patch": {
+      "suspectedAc": "15?",
+      "damageTypeGuesses": {
+        "fire": "vulnerable"
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "name": "Placeholder Raider",
+  "source": {
+    "kind": "homebrew",
+    "label": "Synthetic fixture"
+  },
+  "size": "Medium",
+  "creatureType": "Humanoid",
+  "challengeRating": "1/2",
+  "hp": {
+    "average": 22,
+    "formula": "4d8 + 4"
+  },
+  "ac": {
+    "value": 14,
+    "note": "placeholder armor"
+  },
+  "speeds": {
+    "walk": 30
+  },
+  "abilityScores": {
+    "str": 14,
+    "dex": 12,
+    "con": 12,
+    "int": 8,
+    "wis": 10,
+    "cha": 8
+  },
+  "initiativeBonus": 1,
+  "defenses": {
+    "resistances": {
+      "status": "none"
+    },
+    "immunities": {
+      "status": "none"
+    },
+    "vulnerabilities": {
+      "status": "none"
+    }
+  },
+  "abilities": [
+    {
+      "id": "blade_strike",
+      "name": "Blade Strike",
+      "actionType": "action",
+      "summary": "Melee attack +4, reach 5 ft., one target. 1d8+2 slashing.",
+      "mechanics": {
+        "attackBonus": 4,
+        "range": "5 ft.",
+        "damage": [
+          {
+            "expression": "1d8+2",
+            "type": "slashing"
+          }
+        ]
+      },
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "single_target"
+      ],
+      "views": [
+        "offense"
+      ],
+      "priority": "core"
+    },
+    {
+      "id": "lorem_footwork",
+      "name": "Lorem Footwork",
+      "actionType": "passive",
+      "summary": "Reference only: lorem ipsum movement note.",
+      "fullText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore.",
+      "tags": [
+        "utility_reference"
+      ],
+      "views": [],
+      "priority": "reference_only"
+    }
+  ],
+  "resources": [],
+  "triggers": [],
+  "summary": "Simple melee skirmisher. One attack per turn.",
+  "referenceText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore."
+}

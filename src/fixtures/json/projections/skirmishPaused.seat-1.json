@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "audience": "seat",
+  "encounterId": "00000000-0000-4000-8000-000100000001",
+  "participantId": "00000000-0000-4000-8000-000200000001",
+  "version": 13,
+  "initiative": {
+    "submitted": true,
+    "value": 18
+  },
+  "isActive": false,
+  "isOnDeck": false,
+  "canEndTurn": false,
+  "submissions": [
+    {
+      "commandId": "00000000-0000-4000-8000-000800000002",
+      "targetPublicId": "c_Qx7Lm2Vt9KpA",
+      "status": "confirmed",
+      "at": "2026-12-22T20:00:36Z"
+    },
+    {
+      "commandId": "00000000-0000-4000-8000-000800000001",
+      "targetPublicId": "c_Qx7Lm2Vt9KpA",
+      "status": "confirmed",
+      "at": "2026-12-22T20:00:30Z"
+    }
+  ]
+}

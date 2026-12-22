@@ -1,0 +1,13 @@
+{
+  "commandId": "00000000-0000-4000-8000-0000000c0001",
+  "encounterId": "00000000-0000-4000-8000-0000000e0001",
+  "command": {
+    "kind": "creature.add",
+    "creatureRecordId": "00000000-0000-4000-8000-000a00000001",
+    "count": 2,
+    "allegiance": "enemy",
+    "visibility": "hidden",
+    "grouping": "shared",
+    "initiative": 9
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "commandId": "00000000-0000-4000-8000-0000000c0001",
+  "encounterId": "00000000-0000-4000-8000-0000000e0001",
+  "command": {
+    "kind": "damage.resolve",
+    "damageEntryId": "00000000-0000-4000-8000-000700000009",
+    "resolution": {
+      "kind": "apply_option",
+      "optionId": "shadow_ward"
+    }
+  }
+}
