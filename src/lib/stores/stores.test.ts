@@ -111,6 +111,16 @@ describe('snapshot store', () => {
     expect(store.version).toBe(v)
   })
 
+  it('resets connection status to connecting on disconnect so prep screens do not show a stale banner', async () => {
+    const store = useSnapshotStore()
+    const connection = useConnectionStore()
+    await store.connect(await encounterId())
+    control.setConnection('reconnecting')
+    expect(connection.status).toBe('reconnecting')
+    store.disconnect()
+    expect(connection.status).toBe('connecting')
+  })
+
   it('surfaces fetch errors without discarding the last good snapshot', async () => {
     const store = useSnapshotStore()
     await store.connect(await encounterId())

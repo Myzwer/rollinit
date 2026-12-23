@@ -45,6 +45,8 @@ function fakeSupabase(opts: { failAll?: boolean; failRest?: boolean } = {}) {
     const eq = (k: string) => q.get(k)?.replace(/^eq\./, '')
     if (url.pathname === '/auth/v1/user') {
       const token = headers.authorization?.replace(/^Bearer /, '') ?? ''
+      if (token === 'malformed-token') return respond({ msg: 'bad_jwt' }, 400)
+      if (token === 'deleted-user-token') return respond({ msg: 'user_not_found' }, 404)
       const user = TOKENS[token]
       return user ? respond(user) : respond({ msg: 'invalid' }, 401)
     }
@@ -277,5 +279,16 @@ describe('engine command handler over fake Supabase', () => {
     const body = (await res.json()) as { error: { code: string; retryable: boolean } }
     expect(body.error).toMatchObject({ code: 'unavailable', retryable: true })
     expect(JSON.stringify(body)).not.toContain('relation')
+  })
+
+  it('treats malformed or deleted-user tokens from GoTrue as unauthenticated (401), never 503', async () => {
+    const fake = fakeSupabase()
+    const handler = createServices(ENV, fake.fetchImpl)!.command
+    for (const bad of ['malformed-token', 'deleted-user-token']) {
+      const res = await handler(post(bad, { kind: 'encounter.pause' }))
+      expect(res.status).toBe(401)
+      const body = (await res.json()) as { error: { code: string } }
+      expect(body.error.code).toBe('unauthenticated')
+    }
   })
 })

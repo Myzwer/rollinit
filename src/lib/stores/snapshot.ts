@@ -95,6 +95,8 @@ export const useSnapshotStore = defineStore('snapshot', () => {
     encounterId.value = null
     snapshot.value = null
     again = false
+    lastStatus = 'connecting'
+    useConnectionStore().set('connecting')
   }
 
   /** Call on `visibilitychange` (visible) / window focus. */

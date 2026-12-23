@@ -80,7 +80,7 @@ export class RestClient {
         accept: 'application/json',
       },
     })
-    if (res.status === 401 || res.status === 403) return null
+    if (res.status >= 400 && res.status < 500 && res.status !== 429) return null
     if (!res.ok) throw unavailable()
     const body = (await res.json()) as unknown
     return body && typeof body === 'object' ? (body as Record<string, unknown>) : null

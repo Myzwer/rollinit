@@ -1,5 +1,9 @@
-import { AuthClient } from '@supabase/auth-js'
-import { RealtimeClient, type RealtimeChannel } from '@supabase/realtime-js'
+import { AuthClient, type SupportedStorage } from '@supabase/auth-js'
+import {
+  RealtimeClient,
+  type RealtimeChannel,
+  type WebSocketLikeConstructor,
+} from '@supabase/realtime-js'
 import { z } from 'zod'
 import { CommandResponse, JoinClaimResponse, JoinLookupResponse } from '@/schemas/commands'
 import {
@@ -32,6 +36,10 @@ export interface SupabaseAdapterConfig {
   anonKey: string
   apiBase?: string
   fetchImpl?: FetchLike
+  storage?: SupportedStorage
+  storageKey?: string
+  realtimeTransport?: WebSocketLikeConstructor
+  reconnectDelayMs?: number
 }
 
 const unexpected = <T>(): AdapterResult<T> => ({
@@ -60,11 +68,13 @@ const ReplaceResult = z.object({ encounterId: z.string(), joinCode: z.string() }
 export function createSupabaseAdapters(config: SupabaseAdapterConfig): Adapters {
   const auth = new AuthClient({
     url: `${config.url}/auth/v1`,
-    headers: { apikey: config.anonKey, authorization: `Bearer ${config.anonKey}` },
-    storageKey: 'rollinit-auth',
+    headers: { apikey: config.anonKey },
+    storageKey: config.storageKey ?? 'rollinit-auth',
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: false,
+    ...(config.storage ? { storage: config.storage } : {}),
+    ...(config.fetchImpl ? { fetch: config.fetchImpl as typeof fetch } : {}),
   })
   const token = async () => (await auth.getSession()).data.session?.access_token ?? null
   const api = createApiClient(token, {
@@ -218,7 +228,14 @@ export function createSupabaseAdapters(config: SupabaseAdapterConfig): Adapters 
     },
     realtime: {
       subscribe(encounterId, handlers) {
-        return subscribeSignals(config, token, encounterId, handlers.onSignal, handlers.onStatus)
+        return subscribeSignals(
+          config,
+          auth,
+          token,
+          encounterId,
+          handlers.onSignal,
+          handlers.onStatus,
+        )
       },
     },
     health: {
@@ -250,54 +267,142 @@ const SIGNAL_TABLES: { table: string; scope: RealtimeSignal['scope'] }[] = [
 
 function subscribeSignals(
   config: SupabaseAdapterConfig,
+  auth: InstanceType<typeof AuthClient>,
   token: () => Promise<string | null>,
   encounterId: string,
   onSignal: (signal: RealtimeSignal) => void,
   onStatus: (status: ConnectionStatus) => void,
 ): () => void {
-  const client = new RealtimeClient(`${config.url}/realtime/v1`, {
-    params: { apikey: config.anonKey },
-    accessToken: token,
-  })
+  const baseDelay = config.reconnectDelayMs ?? 1500
   let closed = false
-  let channel: RealtimeChannel = client.channel(`rollinit:${encounterId}`)
-  for (const { table, scope } of SIGNAL_TABLES) {
-    channel = channel.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table, filter: `encounter_id=eq.${encounterId}` },
-      (payload) => {
-        const row = (payload.new ?? {}) as { version?: unknown }
-        const version = scope === 'projection' && typeof row.version === 'number' ? row.version : 0
-        // Projection signals carry the committed version; an unknown version forces a refetch.
-        onSignal({
-          encounterId,
-          scope,
-          version: scope === 'projection' && version === 0 ? 1_000_000_000 : version,
-        })
-      },
-    )
+  let generation = 0
+  let retryAttempt = 0
+  let retryTimer: ReturnType<typeof setTimeout> | null = null
+  let activeClient: RealtimeClient | null = null
+  let activeChannel: RealtimeChannel | null = null
+
+  const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false
+
+  const clearRetry = () => {
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer)
+      retryTimer = null
+    }
   }
-  const report = () => {
-    if (closed) return
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) onStatus('offline')
+
+  const tearDown = () => {
+    const ch = activeChannel
+    const cl = activeClient
+    activeChannel = null
+    activeClient = null
+    if (cl && ch) void cl.removeChannel(ch)
+    if (cl) void cl.disconnect()
   }
-  onStatus('connecting')
-  channel.subscribe((status) => {
-    if (closed) return
-    if (status === 'SUBSCRIBED') onStatus('live')
-    else onStatus(navigator.onLine === false ? 'offline' : 'reconnecting')
+
+  const scheduleReconnect = (gen: number) => {
+    if (closed || gen !== generation) return
+    if (isOffline()) {
+      onStatus('offline')
+      return
+    }
+    onStatus('reconnecting')
+    clearRetry()
+    const delay = Math.min(baseDelay * 2 ** retryAttempt, 15_000)
+    retryAttempt = Math.min(retryAttempt + 1, 5)
+    retryTimer = setTimeout(() => {
+      retryTimer = null
+      if (closed || gen !== generation) return
+      openChannel()
+    }, delay)
+  }
+
+  const openChannel = () => {
+    clearRetry()
+    tearDown()
+    const gen = ++generation
+    if (isOffline()) {
+      onStatus('offline')
+      return
+    }
+    const client = new RealtimeClient(`${config.url}/realtime/v1`, {
+      params: { apikey: config.anonKey },
+      accessToken: token,
+      ...(config.realtimeTransport ? { transport: config.realtimeTransport } : {}),
+    })
+    let channel: RealtimeChannel = client.channel(`rollinit:${encounterId}`)
+    for (const { table, scope } of SIGNAL_TABLES) {
+      channel = channel.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table, filter: `encounter_id=eq.${encounterId}` },
+        (payload) => {
+          const row = (payload.new ?? {}) as { version?: unknown }
+          const version =
+            scope === 'projection' && typeof row.version === 'number' ? row.version : 0
+          // Projection signals carry the committed version; an unknown version forces a refetch.
+          onSignal({
+            encounterId,
+            scope,
+            version: scope === 'projection' && version === 0 ? 1_000_000_000 : version,
+          })
+        },
+      )
+    }
+    activeClient = client
+    activeChannel = channel
+
+    void (async () => {
+      try {
+        await client.setAuth()
+      } catch {
+        // Proceed; channel status callback handles auth/transport failure via scheduleReconnect.
+      }
+      if (closed || gen !== generation) return
+      channel.subscribe((status) => {
+        if (closed || gen !== generation) return
+        if (status === 'SUBSCRIBED') {
+          retryAttempt = 0
+          onStatus('live')
+        } else {
+          scheduleReconnect(gen)
+        }
+      })
+    })()
+  }
+
+  const authSub = auth.onAuthStateChange((event, session) => {
+    if (event === 'INITIAL_SESSION' || closed || !activeClient || !session?.access_token) return
+    void activeClient.setAuth()
   })
-  const onOffline = () => report()
-  const onOnline = () => {
-    if (!closed) onStatus('reconnecting')
+
+  const onOffline = () => {
+    if (closed) return
+    generation += 1
+    clearRetry()
+    tearDown()
+    onStatus('offline')
   }
-  window.addEventListener('offline', onOffline)
-  window.addEventListener('online', onOnline)
+  const onOnline = () => {
+    if (closed) return
+    retryAttempt = 0
+    onStatus('reconnecting')
+    openChannel()
+  }
+
+  onStatus('connecting')
+  openChannel()
+  if (typeof window !== 'undefined') {
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('online', onOnline)
+  }
   return () => {
     closed = true
-    window.removeEventListener('offline', onOffline)
-    window.removeEventListener('online', onOnline)
-    void client.removeChannel(channel)
-    void client.disconnect()
+    generation += 1
+    clearRetry()
+    authSub.data.subscription.unsubscribe()
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('online', onOnline)
+    }
+    tearDown()
   }
 }
