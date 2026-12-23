@@ -1,6 +1,6 @@
-import { MAX_PROMPTS, type Prompt, type PromptOutcome } from '../schemas/prompts'
-import type { LiveStateV1 } from '../schemas/live-state'
-import { fail, type Env } from './engine-context'
+import { MAX_PROMPTS, type Prompt, type PromptOutcome } from '../schemas/prompts.js'
+import type { LiveStateV1 } from '../schemas/live-state.js'
+import { fail, type Env } from './engine-context.js'
 
 /**
  * Prompt bookkeeping. Prompts are durable state; nothing here deduplicates on reconnect because

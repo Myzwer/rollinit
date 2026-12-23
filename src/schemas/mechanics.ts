@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DamageType, StableId, boundedInt, mediumText, shortText } from './common'
+import { DamageType, StableId, boundedInt, mediumText, shortText } from './common.js'
 
 /**
  * Declarative, closed-enum mechanics: resource definitions, trigger events and operations.

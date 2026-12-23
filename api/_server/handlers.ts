@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { Uuid } from '../../src/schemas/common'
-import { CommandError, makeError } from '../../src/schemas/errors'
-import { formatZodIssues } from '../../src/schemas/import'
-import { errorResponse, json, readJson } from '../_lib/http'
-import type { AuthVerifier } from '../_lib/ports'
-import { requireOwner } from '../library/_handler'
-import { ManageRequest, runManageOp, type ManageDeps } from './manage'
-import type { SnapshotService } from './snapshot'
+import { Uuid } from '../../src/schemas/common.js'
+import { CommandError, makeError } from '../../src/schemas/errors.js'
+import { formatZodIssues } from '../../src/schemas/import.js'
+import { errorResponse, json, readJson } from '../_lib/http.js'
+import type { AuthVerifier } from '../_lib/ports.js'
+import { requireOwner } from '../library/_handler.js'
+import { ManageRequest, runManageOp, type ManageDeps } from './manage.js'
+import type { SnapshotService } from './snapshot.js'
 
 /**
  * Web-standard handlers for the snapshot and owner-management endpoints. Every request is

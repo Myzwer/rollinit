@@ -1,10 +1,10 @@
-import type { Allegiance } from '../schemas/common'
-import type { CommandOf } from '../schemas/commands'
-import { CreatureDefinitionV1 } from '../schemas/creature'
-import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state'
-import { emit, fail, findCreature, findSlot, isLive, type Env } from './engine-context'
-import { MAX_SLOTS, nextTiebreak, resortIfLive } from './initiative'
-import { initialResources } from './resources'
+import type { Allegiance } from '../schemas/common.js'
+import type { CommandOf } from '../schemas/commands.js'
+import { CreatureDefinitionV1 } from '../schemas/creature.js'
+import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state.js'
+import { emit, fail, findCreature, findSlot, isLive, type Env } from './engine-context.js'
+import { MAX_SLOTS, nextTiebreak, resortIfLive } from './initiative.js'
+import { initialResources } from './resources.js'
 
 /**
  * Roster overrides: add, duplicate, remove, regroup, hide/reveal and relabel. Definitions are

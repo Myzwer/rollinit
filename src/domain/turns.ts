@@ -1,6 +1,6 @@
-import type { CommandOf } from '../schemas/commands'
-import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state'
-import { remindOngoing } from './concentration'
+import type { CommandOf } from '../schemas/commands.js'
+import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state.js'
+import { remindOngoing } from './concentration.js'
 import {
   creaturesInSlot,
   definitionOf,
@@ -9,13 +9,13 @@ import {
   findCreature,
   findSlot,
   type Env,
-} from './engine-context'
-import { findAbility, markUsed } from './abilities'
-import { isSlotActive, nextActiveSlot } from './order'
-import { addPrompt, closePrompt, isOpen, supersedeOpen } from './prompts'
-import { refreshPools, refreshReaction, requestRecharge, spentRecharges } from './resources'
-import { unusedCoreAbilities } from './selectors'
-import { fireForAll, fireTriggers } from './triggers'
+} from './engine-context.js'
+import { findAbility, markUsed } from './abilities.js'
+import { isSlotActive, nextActiveSlot } from './order.js'
+import { addPrompt, closePrompt, isOpen, supersedeOpen } from './prompts.js'
+import { refreshPools, refreshReaction, requestRecharge, spentRecharges } from './resources.js'
+import { unusedCoreAbilities } from './selectors.js'
+import { fireForAll, fireTriggers } from './triggers.js'
 
 /**
  * Turn lifecycle. Every turn start mints a NEW occurrence id (never reused, even after a rewind)

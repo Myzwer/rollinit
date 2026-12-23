@@ -1,9 +1,9 @@
-import type { AppSettingsV1 } from '../../src/schemas/features'
+import type { AppSettingsV1 } from '../../src/schemas/features.js'
 import type {
   CreatureRecordV1,
   PartyCharacterV1,
   PreparedEncounterV1,
-} from '../../src/schemas/library'
+} from '../../src/schemas/library.js'
 
 /**
  * Persistence port for owner preparation data. Every method is scoped by the verified owner id.

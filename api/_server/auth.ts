@@ -1,6 +1,6 @@
-import { Uuid } from '../../src/schemas/common'
-import type { AuthVerifier, VerifiedIdentity } from '../_lib/ports'
-import type { RestClient } from './rest'
+import { Uuid } from '../../src/schemas/common.js'
+import type { AuthVerifier, VerifiedIdentity } from '../_lib/ports.js'
+import type { RestClient } from './rest.js'
 
 const BEARER = /^Bearer\s+([A-Za-z0-9._~+/-]+=*)$/
 

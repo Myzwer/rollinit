@@ -1,7 +1,7 @@
-import { DEFAULT_FEATURE_TOGGLES, type FeatureToggles } from '../schemas/features'
-import type { PreparedEncounterV1 } from '../schemas/library'
-import { LiveStateV1, type CreatureInstance, type InitiativeSlot } from '../schemas/live-state'
-import { initialResources } from './resources'
+import { DEFAULT_FEATURE_TOGGLES, type FeatureToggles } from '../schemas/features.js'
+import type { PreparedEncounterV1 } from '../schemas/library.js'
+import { LiveStateV1, type CreatureInstance, type InitiativeSlot } from '../schemas/live-state.js'
+import { initialResources } from './resources.js'
 
 /**
  * Build the initial lobby state for one encounter run from a prepared encounter. Pure: ids and

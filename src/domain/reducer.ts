@@ -1,11 +1,16 @@
-import { COMMAND_META, type Command } from '../schemas/commands'
-import { CommandError, makeError } from '../schemas/errors'
-import { LiveStateV1 } from '../schemas/live-state'
-import { abilityMarkUsed, abilityUndoUse, concentrationSet, resourceSet } from './abilities'
-import type { Reducer, ReducerOutcome } from './contract'
-import { damageCorrect, damageResolve, damageSubmit, damageVoid, hpAdjust } from './damage'
-import { createEnv, emit, fail, type Env } from './engine-context'
-import { combatBegin, initiativeSet, initiativeSubmit, participantAddTemporary } from './initiative'
+import { COMMAND_META, type Command } from '../schemas/commands.js'
+import { CommandError, makeError } from '../schemas/errors.js'
+import { LiveStateV1 } from '../schemas/live-state.js'
+import { abilityMarkUsed, abilityUndoUse, concentrationSet, resourceSet } from './abilities.js'
+import type { Reducer, ReducerOutcome } from './contract.js'
+import { damageCorrect, damageResolve, damageSubmit, damageVoid, hpAdjust } from './damage.js'
+import { createEnv, emit, fail, type Env } from './engine-context.js'
+import {
+  combatBegin,
+  initiativeSet,
+  initiativeSubmit,
+  participantAddTemporary,
+} from './initiative.js'
 import {
   awardSet,
   creatureConfirmDefeat,
@@ -16,8 +21,8 @@ import {
   promptDefer,
   promptDismiss,
   promptResolve,
-} from './lifecycle'
-import { buildProjections } from './projection'
+} from './lifecycle.js'
+import { buildProjections } from './projection.js'
 import {
   creatureAdd,
   creatureDuplicate,
@@ -25,7 +30,7 @@ import {
   creatureSetPublicLabel,
   creatureSetVisibility,
   slotRegroup,
-} from './roster'
+} from './roster.js'
 import {
   interludeResolve,
   pause,
@@ -34,7 +39,7 @@ import {
   turnAdvance,
   turnEndMine,
   turnSelect,
-} from './turns'
+} from './turns.js'
 
 /**
  * The pure engine reducer: (state, command, trusted context) -> next state + projections.

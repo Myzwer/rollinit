@@ -1,14 +1,18 @@
-import type { DamageType } from '../schemas/common'
-import type { ConditionalDefense, CreatureDefinitionV1, DamageTypeSet } from '../schemas/creature'
+import type { DamageType } from '../schemas/common.js'
+import type {
+  ConditionalDefense,
+  CreatureDefinitionV1,
+  DamageTypeSet,
+} from '../schemas/creature.js'
 import {
   MAX_COMPONENT_AMOUNT,
   type DamageComponent,
   type EffectiveComponent,
   type ModifierApplied,
   type PendingReason,
-} from '../schemas/damage'
-import type { CreatureTrigger } from '../schemas/mechanics'
-import type { PromptOption } from '../schemas/prompts'
+} from '../schemas/damage.js'
+import type { CreatureTrigger } from '../schemas/mechanics.js'
+import type { PromptOption } from '../schemas/prompts.js'
 import type { z } from 'zod'
 
 /**

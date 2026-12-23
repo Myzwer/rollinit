@@ -1,9 +1,9 @@
-import { concentrationDc, type DamageEntry } from '../schemas/damage'
-import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state'
-import { definitionOf, emit, fail, type Env } from './engine-context'
-import { conSaveBonus } from './damage-math'
-import { addPrompt, supersedeOpen } from './prompts'
-import { fireTriggers } from './triggers'
+import { concentrationDc, type DamageEntry } from '../schemas/damage.js'
+import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state.js'
+import { definitionOf, emit, fail, type Env } from './engine-context.js'
+import { conSaveBonus } from './damage-math.js'
+import { addPrompt, supersedeOpen } from './prompts.js'
+import { fireTriggers } from './triggers.js'
 
 /**
  * Creature concentration and ongoing-effect reminders. The DM rolls every save physically; the

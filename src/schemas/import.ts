@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { CreatureDefinitionV1 } from './creature'
+import { CreatureDefinitionV1 } from './creature.js'
 
 /**
  * Shared validation pipeline for creature imports. The external JSON path and the optional

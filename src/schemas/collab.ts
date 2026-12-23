@@ -7,7 +7,7 @@ import {
   Uuid,
   boundedInt,
   shortText,
-} from './common'
+} from './common.js'
 
 /**
  * Collaborative player data. Intentionally independent of authoritative mechanics: guesses can

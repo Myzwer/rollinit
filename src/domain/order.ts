@@ -1,4 +1,4 @@
-import type { InitiativeSlot, LiveStateV1 } from '../schemas/live-state'
+import type { InitiativeSlot, LiveStateV1 } from '../schemas/live-state.js'
 
 /** Whether a slot can take a turn: participants always can; creature slots need a live member. */
 export function isSlotActive(state: LiveStateV1, slot: InitiativeSlot): boolean {

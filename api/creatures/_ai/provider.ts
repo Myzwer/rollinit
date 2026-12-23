@@ -1,4 +1,4 @@
-import type { ImportIssue } from '../../../src/schemas/import'
+import type { ImportIssue } from '../../../src/schemas/import.js'
 
 /**
  * Provider-independent extraction port for the OPTIONAL, preparation-only AI importer.

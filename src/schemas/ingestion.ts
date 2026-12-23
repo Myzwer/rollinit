@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { CreatureDefinitionV1Base } from './creature'
-import { DAMAGE_TYPES } from './common'
-import { ABILITY_ACTION_TYPES, TACTICAL_GROUPS } from './creature'
+import { CreatureDefinitionV1Base } from './creature.js'
+import { DAMAGE_TYPES } from './common.js'
+import { ABILITY_ACTION_TYPES, TACTICAL_GROUPS } from './creature.js'
 
 /**
  * Ingestion-spec scaffolding generated from the authoritative schema.

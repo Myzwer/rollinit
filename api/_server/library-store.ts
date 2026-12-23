@@ -1,7 +1,11 @@
-import { AppSettingsV1 } from '../../src/schemas/features'
-import { CreatureRecordV1, PartyCharacterV1, PreparedEncounterV1 } from '../../src/schemas/library'
-import type { LibraryStore, RestoreWrites } from '../library/_store'
-import { eq, iso, type ServiceDb } from './service-db'
+import { AppSettingsV1 } from '../../src/schemas/features.js'
+import {
+  CreatureRecordV1,
+  PartyCharacterV1,
+  PreparedEncounterV1,
+} from '../../src/schemas/library.js'
+import type { LibraryStore, RestoreWrites } from '../library/_store.js'
+import { eq, iso, type ServiceDb } from './service-db.js'
 
 /**
  * LibraryStore over ServiceDb. Reads are owner-filtered service-role selects (re-validated, so a

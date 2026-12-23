@@ -1,4 +1,4 @@
-import type { LiveStateV1 } from '../../src/schemas/live-state'
+import type { LiveStateV1 } from '../../src/schemas/live-state.js'
 import type {
   ActorAccess,
   CommitInput,
@@ -6,7 +6,7 @@ import type {
   EncounterRecord,
   EncounterStore,
   StoredReceipt,
-} from './ports'
+} from './ports.js'
 
 /**
  * In-memory EncounterStore for fast unit tests and local mock-server use. It mirrors the SQL

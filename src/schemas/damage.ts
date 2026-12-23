@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DamageType, IsoTimestamp, StableId, Uuid, boundedInt, mediumText } from './common'
+import { DamageType, IsoTimestamp, StableId, Uuid, boundedInt, mediumText } from './common.js'
 
 /**
  * Damage model.

@@ -1,14 +1,14 @@
 import { z } from 'zod'
-import { IsoTimestamp, Uuid, boundedInt } from './common'
+import { IsoTimestamp, Uuid, boundedInt } from './common.js'
 import {
   CreatureIntelV1,
   JournalEntryV1,
   NicknameEventV1,
   PrivateNoteV1,
   SuggestionV1,
-} from './collab'
-import { LiveStateV1 } from './live-state'
-import { PublicProjectionV1, SeatProjectionV1 } from './projection'
+} from './collab.js'
+import { LiveStateV1 } from './live-state.js'
+import { PublicProjectionV1, SeatProjectionV1 } from './projection.js'
 
 /**
  * Snapshot + realtime contract shared by the real (Supabase) adapters and the mock adapters.

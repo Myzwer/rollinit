@@ -9,8 +9,8 @@ import {
   mediumText,
   optionalShortText,
   shortText,
-} from './common'
-import { CreatureTrigger, ResourceDefinition } from './mechanics'
+} from './common.js'
+import { CreatureTrigger, ResourceDefinition } from './mechanics.js'
 
 /**
  * CreatureSchemaV1: the single reusable creature definition format. Both the external JSON

@@ -1,10 +1,10 @@
-import type { EffectiveComponent } from '../schemas/damage'
-import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state'
-import type { CreatureTrigger } from '../schemas/mechanics'
-import { definitionOf, emit, type Env } from './engine-context'
-import { damageEventMatches } from './damage-math'
-import { addPrompt, supersedeOpen } from './prompts'
-import { refreshCounter, requestRecharge } from './resources'
+import type { EffectiveComponent } from '../schemas/damage.js'
+import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state.js'
+import type { CreatureTrigger } from '../schemas/mechanics.js'
+import { definitionOf, emit, type Env } from './engine-context.js'
+import { damageEventMatches } from './damage-math.js'
+import { addPrompt, supersedeOpen } from './prompts.js'
+import { refreshCounter, requestRecharge } from './resources.js'
 
 /**
  * Declarative creature triggers. A trigger never executes code: it maps a supported event to one

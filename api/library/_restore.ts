@@ -1,6 +1,10 @@
-import type { ExportEnvelopeV1, ImportConflictPolicy, ImportPlan } from '../../src/schemas/export'
-import type { PreparedEncounterV1 } from '../../src/schemas/library'
-import type { RestoreWrites } from './_store'
+import type {
+  ExportEnvelopeV1,
+  ImportConflictPolicy,
+  ImportPlan,
+} from '../../src/schemas/export.js'
+import type { PreparedEncounterV1 } from '../../src/schemas/library.js'
+import type { RestoreWrites } from './_store.js'
 
 /**
  * Pure restore planner. The same function produces the dry-run plan and the writes, so what the

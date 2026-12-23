@@ -1,5 +1,5 @@
-import { CommandError } from '../../src/schemas/errors'
-import type { ServerConfig } from './config'
+import { CommandError } from '../../src/schemas/errors.js'
+import type { ServerConfig } from './config.js'
 
 /**
  * Minimal PostgREST/GoTrue client over `fetch` (no SDK dependency). Every call is server-side

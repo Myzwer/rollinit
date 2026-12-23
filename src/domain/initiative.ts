@@ -1,8 +1,8 @@
-import type { CommandOf } from '../schemas/commands'
-import type { InitiativeSlot, LiveStateV1 } from '../schemas/live-state'
-import { emit, fail, findSlot, isLive, type Env } from './engine-context'
-import { sortSlots } from './order'
-import { beginFirstTurn } from './turns'
+import type { CommandOf } from '../schemas/commands.js'
+import type { InitiativeSlot, LiveStateV1 } from '../schemas/live-state.js'
+import { emit, fail, findSlot, isLive, type Env } from './engine-context.js'
+import { sortSlots } from './order.js'
+import { beginFirstTurn } from './turns.js'
 
 /**
  * Initiative collection and Begin Combat. Players submit their own physical total; the DM can

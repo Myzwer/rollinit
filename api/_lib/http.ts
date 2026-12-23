@@ -1,4 +1,4 @@
-import { ERROR_CODES, makeError, type ApiError } from '../../src/schemas/errors'
+import { ERROR_CODES, makeError, type ApiError } from '../../src/schemas/errors.js'
 
 export const MAX_BODY_BYTES = 64 * 1024
 

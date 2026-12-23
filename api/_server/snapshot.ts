@@ -4,12 +4,12 @@ import {
   NicknameEventV1,
   PrivateNoteV1,
   SuggestionV1,
-} from '../../src/schemas/collab'
-import { DmSnapshot, PlayerSnapshot, type EncounterSnapshot } from '../../src/schemas/contracts'
-import { makeError, type ApiError } from '../../src/schemas/errors'
-import { PublicProjectionV1, SeatProjectionV1 } from '../../src/schemas/projection'
-import type { ServiceEncounterStore } from './encounter-store'
-import { eq, inList, iso, type ServiceDb } from './service-db'
+} from '../../src/schemas/collab.js'
+import { DmSnapshot, PlayerSnapshot, type EncounterSnapshot } from '../../src/schemas/contracts.js'
+import { makeError, type ApiError } from '../../src/schemas/errors.js'
+import { PublicProjectionV1, SeatProjectionV1 } from '../../src/schemas/projection.js'
+import type { ServiceEncounterStore } from './encounter-store.js'
+import { eq, inList, iso, type ServiceDb } from './service-db.js'
 
 /**
  * Authorized snapshot reads. The role is decided from trusted tables only:

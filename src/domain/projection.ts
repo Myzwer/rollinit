@@ -1,5 +1,5 @@
-import type { LiveStateV1, CreatureInstance, InitiativeSlot } from '../schemas/live-state'
-import type { DamageEntry } from '../schemas/damage'
+import type { LiveStateV1, CreatureInstance, InitiativeSlot } from '../schemas/live-state.js'
+import type { DamageEntry } from '../schemas/damage.js'
 import {
   PublicProjectionV1,
   SeatProjectionV1,
@@ -7,8 +7,8 @@ import {
   type PublicOrderEntry,
   type PublicRecap,
   type PublicTurn,
-} from '../schemas/projection'
-import { isSlotActive, nextActiveSlot } from './order'
+} from '../schemas/projection.js'
+import { isSlotActive, nextActiveSlot } from './order.js'
 
 /**
  * Reference ALLOWLIST projector: private live state -> player-visible documents.

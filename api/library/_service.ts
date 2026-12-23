@@ -1,21 +1,25 @@
 import { z } from 'zod'
-import { Uuid, shortText } from '../../src/schemas/common'
-import { makeError, type ApiError } from '../../src/schemas/errors'
+import { Uuid, shortText } from '../../src/schemas/common.js'
+import { makeError, type ApiError } from '../../src/schemas/errors.js'
 import {
   EXPORT_FORMAT,
   ExportEnvelopeV1,
   ImportConflictPolicy,
   type ImportPlan,
-} from '../../src/schemas/export'
-import { AppSettingsV1, DEFAULT_APP_SETTINGS } from '../../src/schemas/features'
-import { formatZodIssues, validateCreatureImport, type ImportIssue } from '../../src/schemas/import'
+} from '../../src/schemas/export.js'
+import { AppSettingsV1, DEFAULT_APP_SETTINGS } from '../../src/schemas/features.js'
+import {
+  formatZodIssues,
+  validateCreatureImport,
+  type ImportIssue,
+} from '../../src/schemas/import.js'
 import {
   CreatureRecordV1,
   PreparedEncounterV1,
   type PartyCharacterV1,
-} from '../../src/schemas/library'
-import { planRestore } from './_restore'
-import type { LibraryStore } from './_store'
+} from '../../src/schemas/library.js'
+import { planRestore } from './_restore.js'
+import type { LibraryStore } from './_store.js'
 
 /**
  * Owner-only library operations behind one validated RPC-style body `{ op, input }`.

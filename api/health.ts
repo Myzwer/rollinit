@@ -1,5 +1,5 @@
-import { createHealthHandler } from './_lib/handlers'
-import { createServices } from './_server/runtime'
+import { createHealthHandler } from './_lib/handlers.js'
+import { createServices } from './_server/runtime.js'
 
 /**
  * GET /api/health: reports `ok` only when a service-role read against the database succeeds;

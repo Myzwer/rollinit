@@ -1,6 +1,6 @@
-import type { CollabRpc, CollabStore, IntelRow } from '../collab/_collab'
-import type { JoinStore } from '../join/_join'
-import { eq, type ServiceDb } from './service-db'
+import type { CollabRpc, CollabStore, IntelRow } from '../collab/_collab.js'
+import type { JoinStore } from '../join/_join.js'
+import { eq, type ServiceDb } from './service-db.js'
 
 /** JoinStore over the service-role-only join RPCs (rate limited, hash-compared in SQL). */
 export class ServiceJoinStore implements JoinStore {

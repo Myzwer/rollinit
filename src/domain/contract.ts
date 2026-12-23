@@ -1,8 +1,8 @@
-import type { Actor, IsoTimestamp } from '../schemas/common'
-import type { Command } from '../schemas/commands'
-import type { ApiError } from '../schemas/errors'
-import type { LiveStateV1 } from '../schemas/live-state'
-import type { PublicProjectionV1, SeatProjectionV1 } from '../schemas/projection'
+import type { Actor, IsoTimestamp } from '../schemas/common.js'
+import type { Command } from '../schemas/commands.js'
+import type { ApiError } from '../schemas/errors.js'
+import type { LiveStateV1 } from '../schemas/live-state.js'
+import type { PublicProjectionV1, SeatProjectionV1 } from '../schemas/projection.js'
 
 /**
  * Contract for the pure, framework- and database-independent engine (implemented in Phase 1).

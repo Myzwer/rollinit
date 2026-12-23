@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { IsoTimestamp } from './common'
-import { AppSettingsV1 } from './features'
-import { CreatureRecordV1, PartyCharacterV1, PreparedEncounterV1 } from './library'
+import { IsoTimestamp } from './common.js'
+import { AppSettingsV1 } from './features.js'
+import { CreatureRecordV1, PartyCharacterV1, PreparedEncounterV1 } from './library.js'
 
 /**
  * Owner-run backup/export of persistent preparation data. Independent of the hosted service.

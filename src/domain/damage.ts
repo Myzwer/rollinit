@@ -1,14 +1,14 @@
-import type { DamageType } from '../schemas/common'
-import type { CommandOf } from '../schemas/commands'
+import type { DamageType } from '../schemas/common.js'
+import type { CommandOf } from '../schemas/commands.js'
 import type {
   DamageComponent,
   DamageEntry,
   DamageSource,
   EffectiveComponent,
-} from '../schemas/damage'
-import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state'
-import type { Prompt } from '../schemas/prompts'
-import { requestConcentrationCheck } from './concentration'
+} from '../schemas/damage.js'
+import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state.js'
+import type { Prompt } from '../schemas/prompts.js'
+import { requestConcentrationCheck } from './concentration.js'
 import {
   NORMAL_OPTION_ID,
   computeEffective,
@@ -16,11 +16,11 @@ import {
   overrideForEffect,
   pendingDecision,
   type DefenseOverride,
-} from './damage-math'
-import { definitionOf, emit, fail, findCreature, type Env } from './engine-context'
-import { UNAPPLIED, findDamageEntry, ledgerMeta, mutateLedger } from './ledger'
-import { addPrompt, closePrompt, isOpen, supersedeOpen } from './prompts'
-import { fireTriggers } from './triggers'
+} from './damage-math.js'
+import { definitionOf, emit, fail, findCreature, type Env } from './engine-context.js'
+import { UNAPPLIED, findDamageEntry, ledgerMeta, mutateLedger } from './ledger.js'
+import { addPrompt, closePrompt, isOpen, supersedeOpen } from './prompts.js'
+import { fireTriggers } from './triggers.js'
 
 /**
  * Damage commands. One `damage.submit` = one damage instance (one hit on one target, possibly

@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { errorResponse, json } from '../_lib/http'
-import type { AuthVerifier } from '../_lib/ports'
-import { makeError } from '../../src/schemas/errors'
-import { formatZodIssues } from '../../src/schemas/import'
-import { readBoundedJson, requireOwner } from '../library/_handler'
-import { runLibraryOp, type LibraryDeps } from '../library/_service'
-import type { ImporterStatus } from './_ai/config'
-import { runAiExtraction } from './_ai/importer'
+import { errorResponse, json } from '../_lib/http.js'
+import type { AuthVerifier } from '../_lib/ports.js'
+import { makeError } from '../../src/schemas/errors.js'
+import { formatZodIssues } from '../../src/schemas/import.js'
+import { readBoundedJson, requireOwner } from '../library/_handler.js'
+import { runLibraryOp, type LibraryDeps } from '../library/_service.js'
+import type { ImporterStatus } from './_ai/config.js'
+import { runAiExtraction } from './_ai/importer.js'
 
 export const AiImportRequest = z.strictObject({
   sourceText: z.string().max(60_000),

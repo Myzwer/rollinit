@@ -1,8 +1,8 @@
-import { errorResponse, json } from '../_lib/http'
-import type { AuthVerifier } from '../_lib/ports'
-import { makeError, type ApiError } from '../../src/schemas/errors'
-import { formatZodIssues } from '../../src/schemas/import'
-import { LibraryRequest, runLibraryOp, type LibraryDeps } from './_service'
+import { errorResponse, json } from '../_lib/http.js'
+import type { AuthVerifier } from '../_lib/ports.js'
+import { makeError, type ApiError } from '../../src/schemas/errors.js'
+import { formatZodIssues } from '../../src/schemas/import.js'
+import { LibraryRequest, runLibraryOp, type LibraryDeps } from './_service.js'
 
 /** Backups are the largest bodies. Stays under the Vercel Hobby request body limit (4.5 MB). */
 export const MAX_LIBRARY_BODY_BYTES = 4 * 1024 * 1024

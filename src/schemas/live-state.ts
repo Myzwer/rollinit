@@ -11,11 +11,11 @@ import {
   boundedInt,
   mediumText,
   shortText,
-} from './common'
-import { CreatureDefinitionV1 } from './creature'
-import { LedgerEntry, MAX_LEDGER_ENTRIES } from './damage'
-import { FeatureToggles } from './features'
-import { MAX_PROMPTS, Prompt } from './prompts'
+} from './common.js'
+import { CreatureDefinitionV1 } from './creature.js'
+import { LedgerEntry, MAX_LEDGER_ENTRIES } from './damage.js'
+import { FeatureToggles } from './features.js'
+import { MAX_PROMPTS, Prompt } from './prompts.js'
 
 /**
  * DM live state: the PRIVATE authoritative mechanical document for one encounter run.

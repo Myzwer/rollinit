@@ -1,5 +1,5 @@
-import type { Ability } from '../schemas/creature'
-import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state'
+import type { Ability } from '../schemas/creature.js'
+import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state.js'
 
 /**
  * Read-only derivations for the DM console (action economy, ability availability). Pure and

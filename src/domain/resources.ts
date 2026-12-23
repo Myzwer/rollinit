@@ -1,8 +1,8 @@
-import type { CreatureDefinitionV1 } from '../schemas/creature'
-import type { CreatureInstance, LiveStateV1, ResourceState } from '../schemas/live-state'
-import type { ResourceDefinition, ResourceRefresh } from '../schemas/mechanics'
-import { emit, type Env } from './engine-context'
-import { addPrompt, supersedeOpen } from './prompts'
+import type { CreatureDefinitionV1 } from '../schemas/creature.js'
+import type { CreatureInstance, LiveStateV1, ResourceState } from '../schemas/live-state.js'
+import type { ResourceDefinition, ResourceRefresh } from '../schemas/mechanics.js'
+import { emit, type Env } from './engine-context.js'
+import { addPrompt, supersedeOpen } from './prompts.js'
 
 /**
  * Resource pools. Only deterministic, correctly configured pools refresh automatically

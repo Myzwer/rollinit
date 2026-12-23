@@ -1,7 +1,7 @@
-import type { CreatureDefinitionV1 } from '../../../src/schemas/creature'
-import { validateCreatureImport, type ImportIssue } from '../../../src/schemas/import'
-import type { ImporterLimits } from './config'
-import type { CreatureExtractionProvider, ExtractionUsage } from './provider'
+import type { CreatureDefinitionV1 } from '../../../src/schemas/creature.js'
+import { validateCreatureImport, type ImportIssue } from '../../../src/schemas/import.js'
+import type { ImporterLimits } from './config.js'
+import type { CreatureExtractionProvider, ExtractionUsage } from './provider.js'
 
 export type AiImportOutcome =
   | { ok: true; creature: CreatureDefinitionV1; attempts: number; usage: ExtractionUsage | null }

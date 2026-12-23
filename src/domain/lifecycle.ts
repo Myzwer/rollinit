@@ -1,11 +1,11 @@
-import type { CommandOf } from '../schemas/commands'
-import type { LiveStateV1 } from '../schemas/live-state'
-import type { Prompt, PromptOutcome } from '../schemas/prompts'
-import { endConcentration } from './concentration'
-import { setCurrentHp } from './damage'
-import { definitionOf, emit, fail, findCreature, type Env } from './engine-context'
-import { closePrompt, findOpenPrompt, isOpen, supersedeOpen } from './prompts'
-import { resourceState } from './resources'
+import type { CommandOf } from '../schemas/commands.js'
+import type { LiveStateV1 } from '../schemas/live-state.js'
+import type { Prompt, PromptOutcome } from '../schemas/prompts.js'
+import { endConcentration } from './concentration.js'
+import { setCurrentHp } from './damage.js'
+import { definitionOf, emit, fail, findCreature, type Env } from './engine-context.js'
+import { closePrompt, findOpenPrompt, isOpen, supersedeOpen } from './prompts.js'
+import { resourceState } from './resources.js'
 
 /**
  * Defeat/restore, encounter lifecycle, awards, feature toggles and prompt resolution. Zero HP

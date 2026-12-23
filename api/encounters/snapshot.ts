@@ -1,6 +1,6 @@
-import { errorResponse } from '../_lib/http'
-import { withServices } from '../_server/runtime'
-import { makeError } from '../../src/schemas/errors'
+import { errorResponse } from '../_lib/http.js'
+import { withServices } from '../_server/runtime.js'
+import { makeError } from '../../src/schemas/errors.js'
 
 /**
  * POST /api/encounters/snapshot `{ encounterId }`: the caller's authorized snapshot (DM private

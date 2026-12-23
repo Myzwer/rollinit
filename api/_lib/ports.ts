@@ -1,8 +1,8 @@
-import type { Reducer, ResolvedContext } from '../../src/domain/contract'
-import type { Command } from '../../src/schemas/commands'
-import type { EncounterStatus, IsoTimestamp } from '../../src/schemas/common'
-import type { ErrorCode } from '../../src/schemas/errors'
-import type { LiveStateV1 } from '../../src/schemas/live-state'
+import type { Reducer, ResolvedContext } from '../../src/domain/contract.js'
+import type { Command } from '../../src/schemas/commands.js'
+import type { EncounterStatus, IsoTimestamp } from '../../src/schemas/common.js'
+import type { ErrorCode } from '../../src/schemas/errors.js'
+import type { LiveStateV1 } from '../../src/schemas/live-state.js'
 
 /**
  * Ports the command pipeline depends on. Production implements them with Supabase

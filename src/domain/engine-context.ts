@@ -1,7 +1,7 @@
-import type { CreatureDefinitionV1 } from '../schemas/creature'
-import { CommandError, type ErrorCode } from '../schemas/errors'
-import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state'
-import type { DomainEvent, ReducerContext } from './contract'
+import type { CreatureDefinitionV1 } from '../schemas/creature.js'
+import { CommandError, type ErrorCode } from '../schemas/errors.js'
+import type { CreatureInstance, InitiativeSlot, LiveStateV1 } from '../schemas/live-state.js'
+import type { DomainEvent, ReducerContext } from './contract.js'
 
 /** Per-command working environment: the mutable draft plus deterministic inputs. */
 export interface Env {

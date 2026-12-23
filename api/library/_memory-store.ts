@@ -1,10 +1,10 @@
-import type { AppSettingsV1 } from '../../src/schemas/features'
+import type { AppSettingsV1 } from '../../src/schemas/features.js'
 import type {
   CreatureRecordV1,
   PartyCharacterV1,
   PreparedEncounterV1,
-} from '../../src/schemas/library'
-import type { LibraryStore, RestoreWrites } from './_store'
+} from '../../src/schemas/library.js'
+import type { LibraryStore, RestoreWrites } from './_store.js'
 
 interface OwnerData {
   creatures: Map<string, CreatureRecordV1>

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { boundedInt } from './common'
+import { boundedInt } from './common.js'
 
 /**
  * Feature toggles. Defaults live here so every consumer (server, DM UI, player UI, tests)

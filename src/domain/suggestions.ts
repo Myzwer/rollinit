@@ -1,4 +1,4 @@
-import type { LiveStateV1, TurnState } from '../schemas/live-state'
+import type { LiveStateV1, TurnState } from '../schemas/live-state.js'
 
 /**
  * Turn-boundary lifecycle of player action suggestions (stored as collaboration rows, so the

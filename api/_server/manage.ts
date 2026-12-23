@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import { createLobbyState } from '../../src/domain/lobby'
-import { buildProjections } from '../../src/domain/projection'
-import { Uuid } from '../../src/schemas/common'
-import { ERROR_CODES, makeError, type ApiError, type ErrorCode } from '../../src/schemas/errors'
-import { DEFAULT_APP_SETTINGS } from '../../src/schemas/features'
-import { generateJoinCode } from '../../src/schemas/join-code'
-import { hashJoinCode } from '../join/_join'
-import type { ServiceLibraryStore } from './library-store'
-import { eq, iso, type ServiceDb } from './service-db'
+import { createLobbyState } from '../../src/domain/lobby.js'
+import { buildProjections } from '../../src/domain/projection.js'
+import { Uuid } from '../../src/schemas/common.js'
+import { ERROR_CODES, makeError, type ApiError, type ErrorCode } from '../../src/schemas/errors.js'
+import { DEFAULT_APP_SETTINGS } from '../../src/schemas/features.js'
+import { generateJoinCode } from '../../src/schemas/join-code.js'
+import { hashJoinCode } from '../join/_join.js'
+import type { ServiceLibraryStore } from './library-store.js'
+import { eq, iso, type ServiceDb } from './service-db.js'
 
 /**
  * Owner encounter management (POST /api/encounters/manage):

@@ -1,5 +1,5 @@
-import type { DamageEntry } from '../schemas/damage'
-import type { LiveStateV1 } from '../schemas/live-state'
+import type { DamageEntry } from '../schemas/damage.js'
+import type { LiveStateV1 } from '../schemas/live-state.js'
 
 /**
  * Derived encounter statistics for the DM (private: includes hidden creatures and true labels).

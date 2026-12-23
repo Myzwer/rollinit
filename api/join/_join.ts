@@ -3,10 +3,10 @@ import {
   JoinClaimResponse,
   JoinLookupRequest,
   JoinLookupResponse,
-} from '../../src/schemas/commands'
-import { CommandError, makeError, type ApiError } from '../../src/schemas/errors'
-import { normalizeJoinCode } from '../../src/schemas/join-code'
-import { sha256Hex } from '../_lib/canonical'
+} from '../../src/schemas/commands.js'
+import { CommandError, makeError, type ApiError } from '../../src/schemas/errors.js'
+import { normalizeJoinCode } from '../../src/schemas/join-code.js'
+import { sha256Hex } from '../_lib/canonical.js'
 
 /**
  * Anonymous join: a verified (anonymous) session looks up a lobby by code and claims a seat.

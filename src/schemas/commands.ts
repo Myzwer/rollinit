@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { JoinCode } from './join-code'
+import { JoinCode } from './join-code.js'
 import {
   Actor,
   Allegiance,
@@ -12,13 +12,13 @@ import {
   Visibility,
   boundedInt,
   shortText,
-} from './common'
-import type { EncounterStatus as EncounterStatusT, Actor as ActorT } from './common'
-import { CreatureIntelPatch, NICKNAME_MAX, NOTE_MAX, SUGGESTION_MAX } from './collab'
-import { DamageComponents, MAX_COMPONENT_AMOUNT } from './damage'
-import { ApiError } from './errors'
-import type { ErrorCode } from './errors'
-import { FeatureToggles } from './features'
+} from './common.js'
+import type { EncounterStatus as EncounterStatusT, Actor as ActorT } from './common.js'
+import { CreatureIntelPatch, NICKNAME_MAX, NOTE_MAX, SUGGESTION_MAX } from './collab.js'
+import { DamageComponents, MAX_COMPONENT_AMOUNT } from './damage.js'
+import { ApiError } from './errors.js'
+import type { ErrorCode } from './errors.js'
+import { FeatureToggles } from './features.js'
 
 /**
  * Command contract.

@@ -8,7 +8,7 @@ import {
   Uuid,
   boundedInt,
   shortText,
-} from './common'
+} from './common.js'
 
 /**
  * Player projections: strict ALLOWLIST documents derived from the private live state.

@@ -1,5 +1,5 @@
-import { errorResponse } from '../_lib/http'
-import { makeError } from '../../src/schemas/errors'
+import { errorResponse } from '../_lib/http.js'
+import { makeError } from '../../src/schemas/errors.js'
 
 /**
  * POST /api/creatures/ai-import: optional, preparation-only AI importer.

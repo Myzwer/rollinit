@@ -3,11 +3,11 @@ import {
   COMMAND_META,
   type Command,
   type CommandResponse,
-} from '../../src/schemas/commands'
-import { CommandError, makeError, type ApiError } from '../../src/schemas/errors'
-import type { LiveStateV1 } from '../../src/schemas/live-state'
-import { payloadHash } from './canonical'
-import type { ActorAccess, EncounterRecord, PipelineDeps } from './ports'
+} from '../../src/schemas/commands.js'
+import { CommandError, makeError, type ApiError } from '../../src/schemas/errors.js'
+import type { LiveStateV1 } from '../../src/schemas/live-state.js'
+import { payloadHash } from './canonical.js'
+import type { ActorAccess, EncounterRecord, PipelineDeps } from './ports.js'
 
 /**
  * The only way a mechanical command reaches state:

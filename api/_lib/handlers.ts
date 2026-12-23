@@ -1,8 +1,8 @@
-import { HealthResponse } from '../../src/schemas/contracts'
-import { makeError } from '../../src/schemas/errors'
-import { errorResponse, json, readJson } from './http'
-import { processCommand } from './pipeline'
-import type { AuthVerifier, PipelineDeps } from './ports'
+import { HealthResponse } from '../../src/schemas/contracts.js'
+import { makeError } from '../../src/schemas/errors.js'
+import { errorResponse, json, readJson } from './http.js'
+import { processCommand } from './pipeline.js'
+import type { AuthVerifier, PipelineDeps } from './ports.js'
 
 /** Web-standard handler factories: identical behaviour under Vercel Functions and in tests. */
 

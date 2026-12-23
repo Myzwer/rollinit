@@ -1,12 +1,12 @@
-import type { Ability } from '../schemas/creature'
-import type { CommandOf } from '../schemas/commands'
-import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state'
-import type { ResourceDefinition } from '../schemas/mechanics'
-import { addOngoing, endConcentration, startConcentration } from './concentration'
-import { definitionOf, emit, fail, findCreature, type Env } from './engine-context'
-import { supersedeOpen } from './prompts'
-import { resourceState } from './resources'
-import { fireTriggers } from './triggers'
+import type { Ability } from '../schemas/creature.js'
+import type { CommandOf } from '../schemas/commands.js'
+import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state.js'
+import type { ResourceDefinition } from '../schemas/mechanics.js'
+import { addOngoing, endConcentration, startConcentration } from './concentration.js'
+import { definitionOf, emit, fail, findCreature, type Env } from './engine-context.js'
+import { supersedeOpen } from './prompts.js'
+import { resourceState } from './resources.js'
+import { fireTriggers } from './triggers.js'
 
 /**
  * Ability usage and resource overrides. Marking an ability used is an explicit DM record (never

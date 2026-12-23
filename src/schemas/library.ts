@@ -8,8 +8,8 @@ import {
   boundedInt,
   mediumText,
   shortText,
-} from './common'
-import { CreatureDefinitionV1 } from './creature'
+} from './common.js'
+import { CreatureDefinitionV1 } from './creature.js'
 
 /**
  * Persistent preparation data (library, roster, prepared encounters). Owner-only, durable,

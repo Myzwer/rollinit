@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { IsoTimestamp, StableId, Uuid, boundedInt, mediumText } from './common'
-import { CuePriority } from './mechanics'
+import { IsoTimestamp, StableId, Uuid, boundedInt, mediumText } from './common.js'
+import { CuePriority } from './mechanics.js'
 
 /**
  * DM prompt records. Prompts are durable state: they survive refresh/reconnect and are never

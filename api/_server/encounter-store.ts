@@ -1,5 +1,5 @@
-import { ERROR_CODES, type ErrorCode } from '../../src/schemas/errors'
-import { LiveStateV1 } from '../../src/schemas/live-state'
+import { ERROR_CODES, type ErrorCode } from '../../src/schemas/errors.js'
+import { LiveStateV1 } from '../../src/schemas/live-state.js'
 import type {
   ActorAccess,
   CommitInput,
@@ -7,8 +7,8 @@ import type {
   EncounterRecord,
   EncounterStore,
   StoredReceipt,
-} from '../_lib/ports'
-import { eq, inList, isNull, type ServiceDb } from './service-db'
+} from '../_lib/ports.js'
+import { eq, inList, isNull, type ServiceDb } from './service-db.js'
 
 /**
  * EncounterStore over the privileged ServiceDb port: lazy expiry filter, owner + app_owner check,

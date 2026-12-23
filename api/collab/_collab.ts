@@ -1,13 +1,13 @@
-import { CreatureIntelV1 } from '../../src/schemas/collab'
+import { CreatureIntelV1 } from '../../src/schemas/collab.js'
 import {
   CommandEnvelope,
   COMMAND_META,
   type CommandOf,
   type CommandResponse,
-} from '../../src/schemas/commands'
-import { CommandError, ERROR_CODES, makeError, type ErrorCode } from '../../src/schemas/errors'
-import { PublicProjectionV1 } from '../../src/schemas/projection'
-import { payloadHash } from '../_lib/canonical'
+} from '../../src/schemas/commands.js'
+import { CommandError, ERROR_CODES, makeError, type ErrorCode } from '../../src/schemas/errors.js'
+import { PublicProjectionV1 } from '../../src/schemas/projection.js'
+import { payloadHash } from '../_lib/canonical.js'
 
 /**
  * Player collaboration writes ("row commands"). These never touch mechanical state or the

@@ -2,7 +2,7 @@ import {
   PROVIDER_FACTORIES,
   type CreatureExtractionProvider,
   type ProviderFactory,
-} from './provider'
+} from './provider.js'
 
 /** Hard per-import bounds. Cost is bounded by size and attempts, never by retrying until success. */
 export interface ImporterLimits {

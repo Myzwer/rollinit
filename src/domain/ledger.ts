@@ -1,8 +1,8 @@
-import { MAX_LEDGER_ENTRIES, type DamageEntry, type LedgerEntry } from '../schemas/damage'
-import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state'
-import { emit, fail, findCreature, type Env } from './engine-context'
-import { absorbDamage } from './damage-math'
-import { addPrompt, isOpen, supersedeOpen } from './prompts'
+import { MAX_LEDGER_ENTRIES, type DamageEntry, type LedgerEntry } from '../schemas/damage.js'
+import type { CreatureInstance, LiveStateV1 } from '../schemas/live-state.js'
+import { emit, fail, findCreature, type Env } from './engine-context.js'
+import { absorbDamage } from './damage-math.js'
+import { addPrompt, isOpen, supersedeOpen } from './prompts.js'
 
 /**
  * Private, attributable HP ledger and deterministic replay.
